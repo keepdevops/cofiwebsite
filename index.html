@@ -1,407 +1,850 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cofiswarm — Local-First 13-Agent Coding Swarm</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cofiswarm — The Local-First Multi-Agent Coding Swarm</title>
+  <meta name="description" content="Cofiswarm: 13 specialized AI coding agents running locally in parallel on Apple Silicon (MLX) or CUDA (vLLM). Privacy-first, no cloud, no API keys." />
+  <style>
+    :root {
+      /* Brand tokens (from project badges + Matrix theme) */
+      --bg:        #05080a;
+      --bg-panel:  #0b1014;
+      --bg-card:   #0e151a;
+      --ink:       #d8e0e4;
+      --ink-dim:   #8a8a99;
+      --cyan:      #00ccff;
+      --green:     #00ff9d;
+      --line:      rgba(0, 255, 157, 0.18);
+      --line-soft: rgba(138, 138, 153, 0.20);
 
-        :root {
-            --primary: #22d3ee;
-        }
+      /* Typography — Times Roman throughout */
+      --serif: "Times New Roman", Times, "Liberation Serif", serif;
 
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-        }
+      /* Spacing scale */
+      --sp-1: 8px;
+      --sp-2: 16px;
+      --sp-3: 24px;
+      --sp-4: 40px;
+      --sp-5: 64px;
+      --sp-6: 96px;
+    }
 
-        .heading-font {
-            font-family: 'Space Grotesk', sans-serif;
-        }
+    * { box-sizing: border-box; }
 
-        .hero-bg {
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .card-hover {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
-        .card-hover:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-        }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 var(--sp-3);
+    }
 
-        .section-header {
-            position: relative;
-        }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line-soft);
+      background:
+        radial-gradient(1200px 480px at 75% -10%, rgba(0, 204, 255, 0.10), transparent 60%),
+        radial-gradient(900px 420px at 10% 120%, rgba(0, 255, 157, 0.08), transparent 60%),
+        var(--bg);
+    }
 
-        .section-header:after {
-            content: '';
-            position: absolute;
-            width: 60px;
-            height: 3px;
-            background: #22d3ee;
-            bottom: -8px;
-            left: 0;
-        }
+    /* faint matrix rain grid */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--line-soft) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+      background-size: 36px 36px;
+      opacity: 0.25;
+      mask-image: radial-gradient(circle at 50% 30%, #000 30%, transparent 75%);
+      pointer-events: none;
+    }
 
-        .expandable {
-            transition: all 0.3s ease;
-        }
-    </style>
+    .hero-inner {
+      position: relative;
+      padding: var(--sp-6) var(--sp-3);
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      gap: var(--sp-5);
+      text-align: left;
+    }
+    .hero-copy { margin: 0; max-width: 56ch; }
+    .hero-copy .tagline,
+    .hero-copy .lede { max-width: none; }
+
+    .eyebrow {
+      font-variant: small-caps;
+      letter-spacing: 0.18em;
+      font-size: 0.95rem;
+      color: var(--green);
+      margin: 0 0 var(--sp-2);
+    }
+
+    h1.title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: clamp(3rem, 7vw, 5.6rem);
+      line-height: 0.98;
+      margin: 0 0 var(--sp-2);
+      letter-spacing: -0.01em;
+    }
+    h1.title .accent {
+      color: var(--cyan);
+      font-style: italic;
+    }
+
+    .tagline {
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-style: italic;
+      color: var(--ink);
+      margin: 0 0 var(--sp-3);
+      max-width: 34ch;
+    }
+
+    .lede {
+      color: var(--ink-dim);
+      font-size: 1.05rem;
+      margin: 0 0 var(--sp-4);
+      max-width: 46ch;
+    }
+
+    .cta-row { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+
+    .btn {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      padding: 12px 26px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: var(--green);
+      color: #03110b;
+      font-weight: 700;
+      box-shadow: 0 0 0 0 rgba(0, 255, 157, 0.5);
+    }
+    .btn-primary:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px -6px rgba(0, 255, 157, 0.55);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--cyan);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover { text-decoration: none; border-color: var(--cyan); }
+
+    .install {
+      margin-top: var(--sp-3);
+      font-family: var(--serif);
+      color: var(--ink-dim);
+      font-size: 0.95rem;
+    }
+    .install code {
+      font-family: "Courier New", monospace;
+      background: var(--bg-card);
+      color: var(--green);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-top: 6px;
+    }
+
+    /* hero art */
+    .topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-1) var(--sp-3);
+      background: rgba(5, 8, 10, 0.82);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .topnav .brand { line-height: 0; }
+    .topnav .brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 6px 18px -6px rgba(0, 204, 255, 0.45);
+    }
+    .topnav .menu {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+    }
+    .topnav .menu a {
+      color: var(--ink-dim);
+      font-size: 1rem;
+    }
+    .topnav .menu a:hover { color: var(--cyan); text-decoration: none; }
+    #about, #contact { scroll-margin-top: 72px; }
+
+    /* ---------- Stat strip ---------- */
+    .stats {
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--bg-panel);
+    }
+    .stats-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+    }
+    .stat {
+      padding: var(--sp-4) var(--sp-2);
+      border-left: 1px solid var(--line-soft);
+    }
+    .stat:first-child { border-left: 0; }
+    .stat .num {
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--cyan);
+      line-height: 1;
+    }
+    .stat .lab {
+      font-variant: small-caps;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* ---------- Features ---------- */
+    section { padding: var(--sp-6) 0; }
+
+    /* Demo / GIF placeholders */
+    .demo .section-head { margin-bottom: var(--sp-4); }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-3);
+    }
+    .demo-grid.single { grid-template-columns: 1fr; max-width: 880px; margin: 0 auto; }
+    .demo-item { margin: 0; }
+    .demo-frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(45deg, var(--bg-card) 0 12px, var(--bg-panel) 12px 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 30px 80px -40px rgba(0, 204, 255, 0.35);
+    }
+    .demo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .demo-frame .ph-label {
+      color: var(--ink-dim);
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: var(--sp-2);
+    }
+    .demo-item figcaption {
+      margin-top: var(--sp-2);
+      text-align: center;
+      color: var(--ink-dim);
+      font-size: 0.95rem;
+    }
+
+    .mission { border-bottom: 1px solid var(--line-soft); }
+    .mission .wrap { max-width: 760px; text-align: center; }
+    .mission .eyebrow { justify-content: center; display: inline-block; }
+    .mission h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      margin: var(--sp-1) 0 var(--sp-3);
+      font-weight: 700;
+    }
+    .mission p {
+      color: var(--ink-dim);
+      font-size: 1.15rem;
+      line-height: 1.7;
+      margin: 0 auto;
+    }
+
+    .about .wrap { max-width: 760px; }
+    .about .lede-copy {
+      text-align: center;
+      color: var(--ink-dim);
+      font-size: 1.1rem;
+      line-height: 1.7;
+      margin: 0 auto var(--sp-5);
+    }
+    .about .founder {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .about .founder .name {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0 0 var(--sp-1);
+    }
+    .about .founder .role {
+      color: var(--cyan);
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 var(--sp-2);
+    }
+    .about .founder p.bio {
+      color: var(--ink-dim);
+      line-height: 1.7;
+      margin: 0 0 var(--sp-2);
+    }
+    .about .founder p.bio:last-child { margin-bottom: 0; }
+    .about .founder p.bio a { color: var(--cyan); }
+
+    .projects { border-top: 1px solid var(--line-soft); }
+    .project-card {
+      max-width: 640px;
+      margin: 0 auto;
+      display: block;
+      color: inherit;
+    }
+    .project-card:hover { text-decoration: none; transform: translateY(-2px); }
+    .project-card { transition: transform 0.12s ease, border-color 0.12s ease; }
+    .project-card:hover { border-color: var(--cyan); }
+    .project-card .ptag {
+      color: var(--cyan);
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0 0 var(--sp-1);
+    }
+    .project-card h3 { margin: 0 0 var(--sp-1); }
+    .project-card p { color: var(--ink-dim); line-height: 1.6; margin: 0 0 var(--sp-2); }
+    .project-card .visit {
+      font-family: var(--serif);
+      color: var(--cyan);
+      font-size: 0.95rem;
+    }
+    .section-head {
+      text-align: center;
+      margin-bottom: var(--sp-5);
+    }
+    .section-head h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      margin: 0 0 var(--sp-1);
+      font-weight: 700;
+    }
+    .section-head p {
+      color: var(--ink-dim);
+      font-style: italic;
+      margin: 0;
+    }
+
+    /* ---------- Fancy heading (FineTune Interview) ---------- */
+    .fancy-heading {
+      position: relative;
+      display: inline-block;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      background: linear-gradient(100deg, var(--cyan) 0%, var(--green) 50%, var(--cyan) 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 32px rgba(0, 204, 255, 0.25);
+      animation: fancyShimmer 7s linear infinite;
+    }
+    .fancy-heading span { font-style: italic; }
+    .fancy-heading::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: -0.28em;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), var(--cyan), transparent);
+      opacity: 0.75;
+    }
+    @keyframes fancyShimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fancy-heading { animation: none; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-3);
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 4px;
+      padding: var(--sp-3);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--line);
+      transform: translateY(-2px);
+    }
+    .card h3 {
+      margin: 0 0 var(--sp-1);
+      font-size: 1.35rem;
+      color: var(--green);
+    }
+    .card p { margin: 0; color: var(--ink-dim); font-size: 1rem; }
+
+    /* ---------- Modes ---------- */
+    .modes {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .mode-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-2);
+    }
+    /* animated flow line connecting the modes */
+    .mode-row::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      background-size: 35% 100%;
+      background-repeat: no-repeat;
+      opacity: 0.55;
+      pointer-events: none;
+      animation: modeFlow 6s linear infinite;
+    }
+    .mode {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: var(--sp-3) var(--sp-2);
+      border: 1px dashed var(--line-soft);
+      border-radius: 4px;
+      background: var(--bg-panel);
+      animation: modePulse 6s ease-in-out infinite;
+    }
+    /* stagger the highlight so each mode lights up in sequence */
+    .mode:nth-child(1) { animation-delay: 0s; }
+    .mode:nth-child(2) { animation-delay: 1.5s; }
+    .mode:nth-child(3) { animation-delay: 3s; }
+    .mode:nth-child(4) { animation-delay: 4.5s; }
+    .mode .name {
+      font-variant: small-caps;
+      letter-spacing: 0.08em;
+      font-size: 1.3rem;
+      color: var(--cyan);
+    }
+    .mode .desc { color: var(--ink-dim); font-size: 0.95rem; margin-top: 6px; }
+
+    @keyframes modePulse {
+      0%   { border-color: var(--line-soft); box-shadow: none; transform: translateY(0); }
+      6%   { border-color: var(--green); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(0,255,157,0.8); transform: translateY(-3px); }
+      19%  { border-color: var(--green); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(0,255,157,0.8); transform: translateY(-3px); }
+      25%  { border-color: var(--line-soft); box-shadow: none; transform: translateY(0); }
+      100% { border-color: var(--line-soft); box-shadow: none; transform: translateY(0); }
+    }
+    @keyframes modeFlow {
+      0%   { background-position: -35% 0; }
+      100% { background-position: 135% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mode, .mode-row::after { animation: none; }
+    }
+
+    /* ---------- Future products ---------- */
+    .future { border-top: 1px solid var(--line-soft); }
+    .future-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-3);
+    }
+    .future-card {
+      max-width: none;
+      margin: 0;
+      border-style: dashed;
+    }
+    .future-card .ptag { color: var(--green); }
+    .future-card[aria-disabled="true"] {
+      opacity: 0.85;
+      cursor: default;
+    }
+    .future-card[aria-disabled="true"]:hover { transform: none; }
+
+    .contact { border-top: 1px solid var(--line-soft); }
+    .contact .wrap { max-width: 760px; text-align: center; }
+    .contact-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--sp-3);
+      margin-top: var(--sp-3);
+    }
+    .contact-item {
+      background: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 4px;
+      padding: var(--sp-2) var(--sp-3);
+      min-width: 240px;
+    }
+    .contact-item .who {
+      font-family: var(--serif);
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .contact-item a { font-size: 1.05rem; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      text-align: center;
+      padding: var(--sp-5) var(--sp-3) var(--sp-4);
+      color: var(--ink-dim);
+      font-size: 0.95rem;
+    }
+    footer .marks { margin-bottom: var(--sp-2); }
+    footer .marks a { margin: 0 var(--sp-1); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; gap: var(--sp-4); padding: var(--sp-5) var(--sp-3); }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(3) { border-left: 0; }
+      .grid { grid-template-columns: 1fr; }
+      .mode-row { grid-template-columns: repeat(2, 1fr); }
+      .demo-grid { grid-template-columns: 1fr; }
+      .future-row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-200">
-    <!-- Navbar -->
-    <nav class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-md fixed w-full z-50">
-        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-cyan-400 rounded-xl flex items-center justify-center text-zinc-950 font-bold text-xl">C</div>
-                <div>
-                    <span class="heading-font text-2xl font-semibold tracking-tight">Cofiswarm</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-8 text-sm">
-                <a href="#features" class="hover:text-cyan-400 transition-colors">Features</a>
-                <a href="#modes" class="hover:text-cyan-400 transition-colors">Orchestration</a>
-                <a href="#tech" class="hover:text-cyan-400 transition-colors">Tech</a>
-                <a href="#about" class="hover:text-cyan-400 transition-colors">About</a>
-                <button onclick="document.getElementById('contact').scrollIntoView({ behavior: 'smooth' })"
-                        class="px-5 py-2.5 bg-white text-zinc-900 rounded-2xl font-medium hover:bg-cyan-400 transition-colors">
-                    Get in Touch
-                </button>
-            </div>
+<body>
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <a class="brand" href="#" aria-label="Coficube — the cube that powers the swarm">
+      <img src="coficube.png" alt="Coficube logo" />
+    </a>
+    <div class="menu">
+      <a href="https://www.finetuneinterview.com">FineTune Interview</a>
+      <a href="https://www.cofiswarm.com">Cofiswarm</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Local-first · No cloud · No API keys</p>
+        <h1 class="title">Cofi<span class="accent">swarm</span></h1>
+        <p class="tagline">A thirteen-agent coding swarm that runs entirely on your own machine.</p>
+
+        <div class="cta-row">
+          <a class="btn btn-ghost" href="https://www.finetuneinterview.com">FineTune Interview</a>
+          <a class="btn btn-primary" href="https://www.cofiswarm.com">Cofiswarm</a>
+          <!-- Add other website links below -->
         </div>
-    </nav>
+      </div>
 
-    <!-- Hero -->
-    <header class="hero-bg pt-32 pb-20">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="grid md:grid-cols-2 gap-16 items-center">
-                <div class="space-y-8">
-                    <div class="inline-flex items-center gap-2 bg-zinc-900 border border-zinc-700 rounded-full px-5 py-1.5 text-sm">
-                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
-                        Local-first • No cloud • No API keys
-                    </div>
+    </div>
+  </header>
 
-                    <h1 class="heading-font text-6xl md:text-7xl font-semibold tracking-tighter leading-none">
-                        13-Agent Coding Swarm.<br>
-                        <span class="text-cyan-400">Runs entirely on your machine.</span>
-                    </h1>
+  <!-- STATS -->
+  <div class="stats">
+    <div class="wrap stats-inner">
+      <div class="stat"><div class="num">13</div><div class="lab">Specialized Agents</div></div>
+      <div class="stat"><div class="num">4</div><div class="lab">Orchestration Modes</div></div>
+      <div class="stat"><div class="num">3</div><div class="lab">Inference Engines</div></div>
+      <div class="stat"><div class="num">0</div><div class="lab">Cloud Calls</div></div>
+    </div>
+  </div>
 
-                    <div class="flex items-center gap-8 text-lg">
-                        <div>
-                            <span class="text-4xl font-semibold text-cyan-400">13</span>
-                            <p class="text-zinc-400 text-sm">Specialized Agents</p>
-                        </div>
-                        <div>
-                            <span class="text-4xl font-semibold text-cyan-400">4</span>
-                            <p class="text-zinc-400 text-sm">Orchestration Modes</p>
-                        </div>
-                        <div>
-                            <span class="text-4xl font-semibold text-cyan-400">3</span>
-                            <p class="text-zinc-400 text-sm">Inference Engines</p>
-                        </div>
-                        <div>
-                            <span class="text-4xl font-semibold text-emerald-400">0</span>
-                            <p class="text-zinc-400 text-sm">Cloud Calls</p>
-                        </div>
-                    </div>
+  <!-- DEMO -->
+  <section class="demo">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">See it run</p>
+        <h2>Cofiswarm in action</h2>
+        <p>Thirteen agents, four orchestration modes, zero cloud calls — all on-device.</p>
+      </div>
 
-                    <p class="text-xl text-zinc-400 max-w-lg">
-                        Powerful multi-agent AI coding that respects your privacy and runs at full speed on your hardware.
-                    </p>
+      <div class="demo-grid">
+        <!-- DEMO GIF 1 — replace src with actual GIF/MP4 (e.g. coficube-broadcast.gif) -->
+        <figure class="demo-item">
+          <div class="demo-frame">
+            <!-- <img src="demo-broadcast.gif" alt="Cofiswarm broadcasting a prompt to 13 agents"> -->
+            <span class="ph-label">Agent Swarm in Action<br>(drop GIF/MP4 here)</span>
+          </div>
+          <figcaption>Broadcast mode · real-time agent collaboration · local MLX inference</figcaption>
+        </figure>
 
-                    <div class="flex items-center gap-4">
-                        <button onclick="alert('Demo would launch here in the real product ✨')"
-                                class="px-8 py-4 bg-cyan-400 hover:bg-cyan-300 transition-colors text-zinc-950 font-semibold rounded-3xl flex items-center gap-3 text-lg">
-                            <i class="fa-solid fa-play"></i>
-                            See it Run
-                        </button>
-                        <button onclick="document.getElementById('tech').scrollIntoView({ behavior: 'smooth' })"
-                                class="px-8 py-4 border border-zinc-700 hover:border-zinc-400 transition-colors rounded-3xl font-medium">
-                            Technical Details
-                        </button>
-                    </div>
+        <!-- DEMO GIF 2 — Live Metrics Dashboard. Drop demo-metrics.gif (or .mp4) beside index.html. -->
+        <figure class="demo-item">
+          <div class="demo-frame">
+            <img src="demo-metrics.gif"
+                 alt="Live metrics dashboard with KV-cache pressure and unified-memory gauges"
+                 loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <span class="ph-label" style="display:none">Live Metrics Dashboard<br>(drop demo-metrics.gif here)</span>
+          </div>
+          <figcaption>KV-cache pressure · unified-memory gauges · per-port MLX telemetry</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
 
-                    <div class="flex items-center gap-6 text-sm text-zinc-500">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-apple"></i>
-                            <span>Apple Silicon MLX</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-n"></i>
-                            <span>NVIDIA vLLM</span>
-                        </div>
-                    </div>
-                </div>
+  <!-- MISSION -->
+  <section class="mission">
+    <div class="wrap">
+      <p class="eyebrow">Our mission</p>
+      <h2>Powerful AI, owned by you</h2>
+      <p>
+        Coficube builds local-first AI tools that put serious capability back in
+        the hands of the people who use it. We believe your code, your data and
+        your models should never have to leave your machine to be useful. No cloud
+        lock-in, no API keys, no telemetry — just fast, private, air-gappable
+        intelligence that runs on the hardware you already own. Cofiswarm is our
+        first step: a thirteen-agent coding swarm that proves you don't need the
+        cloud to ship great software.
+      </p>
+    </div>
+  </section>
 
-                <!-- Visual Placeholder -->
-                <div class="relative">
-                    <div class="bg-zinc-900 border border-zinc-700 rounded-3xl overflow-hidden shadow-2xl aspect-video flex items-center justify-center">
-                        <div class="text-center">
-                            <i class="fa-solid fa-film text-6xl text-zinc-700 mb-4"></i>
-                            <p class="text-zinc-500">Agent Swarm in Action</p>
-                            <p class="text-xs text-zinc-600 mt-2">(Broadcast mode • Real-time collaboration • Local MLX)</p>
-                        </div>
-                    </div>
-
-                    <!-- Floating metrics badge -->
-                    <div class="absolute -bottom-6 -right-6 bg-zinc-900 border border-cyan-400/30 rounded-2xl p-6 shadow-xl">
-                        <p class="text-xs uppercase tracking-widest text-cyan-400 mb-3">Live Metrics</p>
-                        <div class="space-y-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-3 h-3 bg-emerald-400 rounded-full animate-pulse"></div>
-                                <span class="text-sm">KV Cache: 68%</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <div class="w-3 h-3 bg-amber-400 rounded-full"></div>
-                                <span class="text-sm">Unified Memory: 12.4 GB</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <!-- FEATURES -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Your machine, your model, your code</h2>
+        <p>Everything runs on Apple Silicon (MLX) or NVIDIA (vLLM) — nothing leaves the box.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>13 Specialized Roles</h3>
+          <p>Architect, foreman, programmer, security, database, frontend, reviewer,
+             tester, debugger, optimizer, scout, mlx-scout and synthesis — each with
+             a tuned system prompt.</p>
         </div>
-    </header>
-
-    <!-- Mission -->
-    <section class="py-20 border-b border-zinc-800">
-        <div class="max-w-4xl mx-auto px-6 text-center">
-            <h2 class="heading-font text-4xl font-semibold mb-6">Your machine.<br>Your model.<br>Your code.</h2>
-            <p class="text-xl text-zinc-400 max-w-2xl mx-auto">
-                Cofiswarm proves you don't need the cloud to ship great software.
-                No telemetry. No lock-in. Just fast, private, air-gappable intelligence.
-            </p>
+        <div class="card">
+          <h3>Mix Backends Per Agent</h3>
+          <p>Point any agent at any model. Blend MLX, llama.cpp and vLLM in a single
+             swarm, with per-agent model overrides from the configure panel.</p>
         </div>
-    </section>
-
-    <!-- Core Features -->
-    <section id="features" class="py-24 bg-zinc-900">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <span class="px-4 py-2 bg-zinc-800 text-cyan-400 text-sm rounded-full">Powerful by default</span>
-                <h2 class="heading-font text-5xl font-semibold mt-6">13 Specialized Agents</h2>
-            </div>
-
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="bg-zinc-950 border border-zinc-800 p-8 rounded-3xl card-hover">
-                    <h3 class="font-semibold text-xl mb-3">Specialized Roles</h3>
-                    <p class="text-zinc-400">Architect • Foreman • Programmer • Security • Database • Frontend • Reviewer • Tester • Debugger • Optimizer • Scout • MLX-Scout • Synthesis</p>
-                </div>
-                <div class="bg-zinc-950 border border-zinc-800 p-8 rounded-3xl card-hover">
-                    <h3 class="font-semibold text-xl mb-3">Mix &amp; Match Backends</h3>
-                    <p class="text-zinc-400">Assign any model to any agent. Seamlessly blend MLX, llama.cpp, and vLLM in one swarm.</p>
-                </div>
-                <div class="bg-zinc-950 border border-zinc-800 p-8 rounded-3xl card-hover">
-                    <h3 class="font-semibold text-xl mb-3">Persistent Threads</h3>
-                    <p class="text-zinc-400">Multi-turn conversations with full history. Everything persisted to disk.</p>
-                </div>
-                <div class="bg-zinc-950 border border-zinc-800 p-8 rounded-3xl card-hover">
-                    <h3 class="font-semibold text-xl mb-3">pgvector RAG Context</h3>
-                    <p class="text-zinc-400">Every agent retrieves relevant code from your repository in real time.</p>
-                </div>
-                <div class="bg-zinc-950 border border-zinc-800 p-8 rounded-3xl card-hover">
-                    <h3 class="font-semibold text-xl mb-3">Live Metrics Dashboard</h3>
-                    <p class="text-zinc-400">Monitor KV-cache pressure, unified memory, and per-port telemetry.</p>
-                </div>
-                <div class="bg-zinc-950 border border-zinc-800 p-8 rounded-3xl card-hover">
-                    <h3 class="font-semibold text-xl mb-3">Built for Privacy</h3>
-                    <p class="text-zinc-400">React UI + local C++ coordinator. Zero cloud dependency.</p>
-                </div>
-            </div>
+        <div class="card">
+          <h3>Multi-Turn Threads</h3>
+          <p>Sessions auto-continue after the first broadcast. The conversation
+             thread panel keeps full turn history, persisted to disk.</p>
         </div>
-    </section>
-
-    <!-- Orchestration Modes -->
-    <section id="modes" class="py-24">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="heading-font text-5xl font-semibold">Four Ways to Orchestrate</h2>
-                <p class="text-zinc-400 mt-4 text-lg">Choose the right collaboration pattern for your task</p>
-            </div>
-
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="border border-zinc-700 rounded-3xl p-10">
-                    <div class="text-cyan-400 text-2xl mb-6">01 • Flat</div>
-                    <h3 class="text-3xl font-semibold mb-4">Broadcast</h3>
-                    <p class="text-zinc-400">Send your prompt to every agent in parallel. Maximum exploration and diverse perspectives.</p>
-                </div>
-                <div class="border border-zinc-700 rounded-3xl p-10">
-                    <div class="text-cyan-400 text-2xl mb-6">02 • Pipeline</div>
-                    <h3 class="text-3xl font-semibold mb-4">Chain</h3>
-                    <p class="text-zinc-400">Sequential hand-off. Each agent builds directly on the previous output.</p>
-                </div>
-                <div class="border border-zinc-700 rounded-3xl p-10">
-                    <div class="text-cyan-400 text-2xl mb-6">03 • Cascade</div>
-                    <h3 class="text-3xl font-semibold mb-4">Reduce</h3>
-                    <p class="text-zinc-400">Mixture-of-agents followed by a dedicated Synthesis agent that consolidates results.</p>
-                </div>
-                <div class="border border-zinc-700 rounded-3xl p-10">
-                    <div class="text-cyan-400 text-2xl mb-6">04 • Router</div>
-                    <h3 class="text-3xl font-semibold mb-4">Intelligent Routing</h3>
-                    <p class="text-zinc-400">A classifier routes tasks to the most appropriate agents based on live load and capability.</p>
-                </div>
-            </div>
+        <div class="card">
+          <h3>pgvector RAG Context</h3>
+          <p>Per-agent codebase retrieval injects relevant context so every agent
+             reasons over your repository, not a stale snapshot.</p>
         </div>
-    </section>
-
-    <!-- Technical Details -->
-    <section id="tech" class="py-24 bg-zinc-900">
-        <div class="max-w-4xl mx-auto px-6">
-            <h2 class="heading-font text-5xl font-semibold text-center mb-16">Technical Deep Dive</h2>
-
-            <div class="space-y-6">
-                <details class="bg-zinc-950 border border-zinc-700 rounded-3xl p-8 expandable">
-                    <summary class="font-semibold text-xl cursor-pointer flex items-center justify-between">
-                        Supported Hardware &amp; Inference
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </summary>
-                    <div class="mt-8 text-zinc-400 leading-relaxed">
-                        <ul class="space-y-4">
-                            <li class="flex gap-3"><span class="text-cyan-400">•</span> Apple Silicon — Optimized MLX backend with unified memory</li>
-                            <li class="flex gap-3"><span class="text-cyan-400">•</span> NVIDIA GPUs — High-throughput vLLM inference</li>
-                            <li class="flex gap-3"><span class="text-cyan-400">•</span> CPU fallback via llama.cpp</li>
-                        </ul>
-                    </div>
-                </details>
-
-                <details class="bg-zinc-950 border border-zinc-700 rounded-3xl p-8 expandable">
-                    <summary class="font-semibold text-xl cursor-pointer flex items-center justify-between">
-                        Architecture Highlights
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </summary>
-                    <div class="mt-8 text-zinc-400 leading-relaxed space-y-3">
-                        <p>• C++ core coordinator for minimal overhead</p>
-                        <p>• Real-time pgvector RAG context injection</p>
-                        <p>• Full session persistence and resumability</p>
-                        <p>• Local-only communication between React UI and backend</p>
-                    </div>
-                </details>
-            </div>
+        <div class="card">
+          <h3>Live Metrics Dashboard</h3>
+          <p>Monitor popout shows KV-cache pressure, unified-memory gauges and
+             per-port MLX telemetry in real time.</p>
         </div>
-    </section>
-
-    <!-- FineTune Interview -->
-    <section class="py-24 border-t border-b border-zinc-800">
-        <div class="max-w-4xl mx-auto px-6">
-            <div class="bg-zinc-900 rounded-3xl p-12">
-                <div class="flex flex-col md:flex-row gap-12 items-center">
-                    <div class="flex-1">
-                        <span class="text-cyan-400 font-medium">LEARNING PLATFORM</span>
-                        <h2 class="heading-font text-5xl font-semibold mt-4 mb-6">FineTune Interview</h2>
-                        <p class="text-xl text-zinc-400">
-                            A rigorous, math-first platform for mastering Machine Learning, AI Agents, and Software Architecture.
-                        </p>
-                        <ul class="mt-8 space-y-4">
-                            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span> Deep mathematical foundations</li>
-                            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span> Tokenization, embeddings, LayerNorm, RMSNorm</li>
-                            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span> AI Agents and multi-agent systems</li>
-                            <li class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span> Real interview-level practice</li>
-                        </ul>
-                        <a href="https://finetuneinterview.com" target="_blank"
-                           class="inline-flex items-center gap-3 mt-10 text-cyan-400 hover:text-cyan-300 transition-colors font-medium">
-                            Visit finetuneinterview.com →
-                        </a>
-                    </div>
-                    <div class="flex-1 bg-black/50 border border-zinc-700 rounded-2xl p-8 text-sm">
-                        <p class="italic text-zinc-400">"Master the foundations, not just the answers."</p>
-                        <p class="text-xs text-zinc-500 mt-8">— Created by Marcus Dominguez-Kuhne</p>
-                    </div>
-                </div>
-            </div>
+        <div class="card">
+          <h3>Built for Privacy</h3>
+          <p>No cloud dependency, no API keys, air-gappable. A React UI talking
+             to a C++ coordinator over local ports.</p>
         </div>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <!-- About Coficube -->
-    <section id="about" class="py-24">
-        <div class="max-w-7xl mx-auto px-6">
-            <h2 class="heading-font text-5xl font-semibold text-center mb-16">About Coficube</h2>
+  <!-- MODES -->
+  <section class="modes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Four ways to orchestrate</h2>
+        <p>Selectable from the UI mode menu — broadcast, chain, reduce or route.</p>
+      </div>
+      <div class="mode-row">
+        <div class="mode"><div class="name">Flat</div><div class="desc">Broadcast the prompt to every agent in parallel.</div></div>
+        <div class="mode"><div class="name">Pipeline</div><div class="desc">Sequential chain; each agent builds on the last.</div></div>
+        <div class="mode"><div class="name">Cascade</div><div class="desc">Mixture-of-agents reduced by a synthesizer.</div></div>
+        <div class="mode"><div class="name">Router</div><div class="desc">A classifier picks the right agents by live load.</div></div>
+      </div>
+    </div>
+  </section>
 
-            <div class="max-w-3xl mx-auto text-center">
-                <p class="text-xl text-zinc-400">
-                    Founder-led LLC building local-first AI tools. We believe your code, data, and models should stay on your machine.
-                </p>
-            </div>
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">About Coficube</p>
+        <h2>Built by people who'd rather own their tools</h2>
+        <p>A founder-led LLC — local-first by conviction, not by trend.</p>
+      </div>
 
-            <div class="mt-20 grid md:grid-cols-2 gap-16 max-w-4xl mx-auto">
-                <div>
-                    <h3 class="font-semibold mb-6 text-xl">Marcus Dominguez-Kuhne</h3>
-                    <p class="text-zinc-400">
-                        Founder &amp; CEO. Caltech B.S., USC Ph.D. research. Former Founding Engineer at SynthAI (YC), Amazon Fire TV.
-                        Creator of <a href="https://finetuneinterview.com" class="text-cyan-400 hover:underline">finetuneinterview.com</a>.
-                    </p>
-                </div>
-                <div>
-                    <h3 class="font-semibold mb-6 text-xl">Bret</h3>
-                    <p class="text-zinc-400">Co-founder — Engineering &amp; Operations</p>
-                </div>
-            </div>
+      <p class="lede-copy">
+        Coficube is a founder-led AI company building local-first software that keeps
+        your code, data, and models on your own machine. We started Coficube because the
+        most powerful AI tooling shouldn't require handing your work to someone else's
+        cloud. Cofiswarm — our thirteen-agent coding swarm — is the first of those tools.
+        Coficube is an LLC founded by a three-person team.
+      </p>
+
+      <div class="founder card">
+        <p class="name">Marcus Dominguez-Kuhne</p>
+        <p class="role">Founder &amp; CEO</p>
+        <p class="bio">
+          Marcus leads Coficube with the conviction that developers deserve powerful AI
+          tools with full control — whether running locally on their hardware or in the
+          cloud.
+        </p>
+        <p class="bio">
+          He earned his B.S. in Computer Science from Caltech, conducting research in
+          machine learning, computer vision, and robotics, and co-authored work on
+          learning-based robotic manipulation (IROS 2020). He later pursued a Ph.D. in
+          Computer Science at USC (machine learning and robotics) and conducted research
+          at Stanford's Multi-Robot Systems Lab on risk-aware control and autonomous
+          systems using vision-language models.
+        </p>
+        <p class="bio">
+          In industry, he was Founding Engineer (#1) at SynthAI (Y Combinator), building
+          multi-stage LLM agents, and worked as a Data Scientist &amp; Software Engineer
+          at Amazon Fire TV on large-scale recommendation systems. He also created
+          <a href="https://www.finetuneinterview.com">finetuneinterview.com</a>, a
+          math-first platform for mastering Machine Learning, AI Agents, and Software
+          Architecture for technical interviews.
+        </p>
+        <p class="bio">
+          These experiences across autonomous robotics and AI agents informed Coficube's
+          hybrid approach: local-first tools like Cofiswarm for privacy and performance,
+          alongside cloud products like Variosync for scalability and collaboration.
+        </p>
+      </div>
+
+      <!-- TODO: add founder profiles for the other two owners here -->
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="projects">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Also from the team</p>
+        <h2 class="fancy-heading">Fine<span>Tune</span> Interview</h2>
+        <p>Exploring Machine Learning, AI Agents, and Software Architecture.</p>
+      </div>
+
+      <a class="project-card card" href="https://www.finetuneinterview.com">
+        <p class="ptag">Learning platform</p>
+        <h3>Master the foundations, not just the answers</h3>
+        <p>
+          A rigorous, math-first platform for developers preparing for the deepest end of
+          AI/ML technical interviews. Build real understanding through <strong>Train</strong>
+          tutorials and <strong>Test</strong> practice — covering everything from Banach
+          spaces and normalization (LayerNorm, BatchNorm, RMSNorm) to tokenization,
+          embeddings, AI agents, and software architecture. Subscription-based, billed
+          securely through Stripe.
+        </p>
+        <span class="visit">Visit finetuneinterview.com →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FUTURE PRODUCTS -->
+  <section class="future">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">On the roadmap</p>
+        <h2>What's next from Coficube</h2>
+        <p>More local-first tools in the works — links go live as we ship.</p>
+      </div>
+
+      <div class="future-row">
+        <!-- FUTURE PRODUCT 1 — Variosync. Replace href="#" with the live URL once shipped -->
+        <a class="project-card card future-card" href="#" aria-disabled="true">
+          <p class="ptag">Coming soon · Cloud</p>
+          <h3>Variosync</h3>
+          <p>A cloud product built for scalability and collaboration.</p>
+          <span class="visit">URL coming soon →</span>
+        </a>
+
+        <!-- FUTURE PRODUCT 2 — replace href="#" with the live URL once shipped -->
+        <a class="project-card card future-card" href="#" aria-disabled="true">
+          <p class="ptag">Coming soon</p>
+          <h3>Product Three</h3>
+          <p>Short description of the next local-first tool from the team.</p>
+          <span class="visit">URL coming soon →</span>
+        </a>
+
+        <!-- FUTURE PRODUCT 3 — replace href="#" with the live URL once shipped -->
+        <a class="project-card card future-card" href="#" aria-disabled="true">
+          <p class="ptag">Coming soon</p>
+          <h3>Product Four</h3>
+          <p>Short description of the next local-first tool from the team.</p>
+          <span class="visit">URL coming soon →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Get in touch</p>
+        <h2>Contact</h2>
+        <p>Questions, partnerships, or press — reach the team directly.</p>
+      </div>
+      <div class="contact-list">
+        <div class="contact-item">
+          <p class="who">Marcus Dominguez-Kuhne</p>
+          <a href="mailto:marcus@coficube.com">marcus@coficube.com</a>
         </div>
-    </section>
-
-    <!-- Roadmap -->
-    <section class="py-24 bg-zinc-900">
-        <div class="max-w-4xl mx-auto px-6">
-            <h2 class="heading-font text-5xl font-semibold text-center mb-16">On the Roadmap</h2>
-
-            <div class="space-y-8">
-                <div class="flex gap-8 items-start">
-                    <div class="w-28 text-right text-sm text-zinc-500 pt-1">Coming Soon</div>
-                    <div>
-                        <div class="font-medium">Variosync</div>
-                        <p class="text-zinc-400">Cloud product for scalability and team collaboration.</p>
-                    </div>
-                </div>
-                <div class="flex gap-8 items-start">
-                    <div class="w-28 text-right text-sm text-zinc-500 pt-1">Coming Soon</div>
-                    <div>
-                        <div class="font-medium">Product Three</div>
-                        <p class="text-zinc-400">Next local-first tool from the team.</p>
-                    </div>
-                </div>
-            </div>
+        <div class="contact-item">
+          <p class="who">Bret</p>
+          <a href="mailto:bret@coficube.com">bret@coficube.com</a>
         </div>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <!-- Footer / Contact -->
-    <footer id="contact" class="bg-black py-20 border-t border-zinc-800">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-10">
-                <div>
-                    <div class="flex items-center gap-3 mb-6">
-                        <div class="w-8 h-8 bg-cyan-400 rounded-xl flex items-center justify-center text-zinc-950 font-bold text-xl">C</div>
-                        <span class="heading-font text-3xl font-semibold">Coficube</span>
-                    </div>
-                    <p class="text-zinc-500">© 2026 Coficube • Built local, run local.</p>
-                </div>
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Coficube · Built local, run local.</p>
+    </div>
+  </footer>
 
-                <div class="text-center md:text-right">
-                    <p class="font-medium mb-4">Get in touch</p>
-                    <a href="mailto:marcus@coficube.com" class="block text-cyan-400 hover:text-cyan-300">marcus@coficube.com</a>
-                    <a href="mailto:bret@coficube.com" class="block text-cyan-400 hover:text-cyan-300">bret@coficube.com</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // Tailwind script already loaded via CDN
-        console.log('%cCofiswarm index.html ready 🚀', 'color: #22d3ee; font-weight: bold');
-
-        // Simple smooth scrolling for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                if (this.getAttribute('href') !== '#') {
-                    e.preventDefault();
-                    document.querySelector(this.getAttribute('href')).scrollIntoView({
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-    </script>
 </body>
 </html>
