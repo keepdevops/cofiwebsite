@@ -3,8 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cofiswarm — The Local-First Multi-Agent Coding Swarm</title>
-  <meta name="description" content="Cofiswarm: 13 specialized AI coding agents running locally in parallel on Apple Silicon (MLX) or CUDA (vLLM). Privacy-first, no cloud, no API keys." />
+  <title>Cofiswarm Desktop | A private AI dev team on your machine</title>
+  <meta name="description" content="Cofiswarm Desktop is an open-source, Apache 2.0 multi-agent workbench for local LLMs. Agents collaborate on one prompt on your own Apple Silicon Mac or Linux machine." />
+  <meta name="theme-color" content="#05080a" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:site_name" content="Coficube" />
+  <meta property="og:title" content="Cofiswarm Desktop | A private AI dev team on your machine" />
+  <meta property="og:description" content="A private AI dev team that runs on your own machine." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Cofiswarm Desktop: a private AI dev team that runs on your own machine." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cofiswarm Desktop" />
+  <meta name="twitter:description" content="A private AI dev team that runs on your own machine." />
+  <meta name="twitter:image" content="og.png" />
+  <link rel="icon" href="coficube.png" type="image/png" />
   <style>
     :root {
       /* Brand tokens (from project badges + Matrix theme) */
@@ -17,6 +32,7 @@
       --green:     #00ff9d;
       --line:      rgba(0, 255, 157, 0.18);
       --line-soft: rgba(138, 138, 153, 0.20);
+      --mono: "Courier New", Courier, monospace;
 
       /* Typography — Times Roman throughout */
       --serif: "Times New Roman", Times, "Liberation Serif", serif;
@@ -32,6 +48,8 @@
 
     * { box-sizing: border-box; }
 
+    html { scroll-behavior: smooth; }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -41,6 +59,7 @@
       font-size: 18px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      color-scheme: dark;
     }
 
     a { color: var(--cyan); text-decoration: none; }
@@ -50,6 +69,18 @@
       max-width: 1080px;
       margin: 0 auto;
       padding: 0 var(--sp-3);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     /* ---------- Hero ---------- */
@@ -63,7 +94,6 @@
         var(--bg);
     }
 
-    /* faint matrix rain grid */
     .hero::before {
       content: "";
       position: absolute;
@@ -79,11 +109,11 @@
 
     .hero-inner {
       position: relative;
-      padding: var(--sp-6) var(--sp-3);
+      padding: calc(var(--sp-6) + 40px) var(--sp-3) var(--sp-5);
       display: grid;
-      grid-template-columns: 1fr;
-      align-items: center;
-      gap: var(--sp-5);
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: start;
+      gap: var(--sp-4);
       text-align: left;
     }
     .hero-copy { margin: 0; max-width: 56ch; }
@@ -101,7 +131,7 @@
     h1.title {
       font-family: var(--serif);
       font-weight: 700;
-      font-size: clamp(3rem, 7vw, 5.6rem);
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
       line-height: 0.98;
       margin: 0 0 var(--sp-2);
       letter-spacing: -0.01em;
@@ -110,9 +140,18 @@
       color: var(--cyan);
       font-style: italic;
     }
+    h1.title .product {
+      display: block;
+      font-size: 0.42em;
+      font-weight: 400;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+      margin-top: 0.35em;
+    }
 
     .tagline {
-      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
       font-style: italic;
       color: var(--ink);
       margin: 0 0 var(--sp-3);
@@ -123,10 +162,15 @@
       color: var(--ink-dim);
       font-size: 1.05rem;
       margin: 0 0 var(--sp-4);
-      max-width: 46ch;
+      max-width: 48ch;
     }
 
-    .cta-row { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-2);
+    }
 
     .btn {
       font-family: var(--serif);
@@ -156,24 +200,161 @@
     }
     .btn-ghost:hover { text-decoration: none; border-color: var(--cyan); }
 
-    .install {
-      margin-top: var(--sp-3);
-      font-family: var(--serif);
-      color: var(--ink-dim);
-      font-size: 0.95rem;
+    .facts {
+      list-style: none;
+      margin: var(--sp-3) 0 var(--sp-2);
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .install code {
-      font-family: "Courier New", monospace;
+    .facts li {
+      border: 1px solid var(--line-soft);
       background: var(--bg-card);
-      color: var(--green);
-      border: 1px solid var(--line);
+      border-radius: 4px;
       padding: 6px 12px;
-      border-radius: 2px;
-      display: inline-block;
-      margin-top: 6px;
+      color: var(--ink-dim);
+      font-size: 0.92rem;
+    }
+    .fine {
+      color: var(--ink-dim);
+      font-size: 0.92rem;
+      margin: 0;
     }
 
-    /* hero art */
+    /* hero art / pathways */
+    .stage {
+      background-color: #080d12;
+      background-image: radial-gradient(rgba(0, 204, 255, 0.16) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border: 1px solid rgba(0, 204, 255, 0.28);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px -40px rgba(0, 204, 255, 0.35);
+    }
+    .stage-top,
+    .who {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.65rem;
+      padding: 0.75rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+    }
+    .stage-top {
+      border-bottom: 1px solid var(--line-soft);
+      background: rgba(8, 13, 18, 0.92);
+    }
+    .stage-name { color: var(--ink); }
+    .approx { margin-left: auto; color: var(--green); }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+    .pathways {
+      display: block;
+      width: 100%;
+      height: auto;
+      padding: 0.25rem 0.4rem 0;
+    }
+    .pathways text {
+      fill: #dbe6ee;
+      font-family: var(--serif);
+      font-size: 15px;
+      text-anchor: middle;
+    }
+    .edge {
+      fill: none;
+      stroke: #3d5568;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+    }
+    .flow {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-dasharray: 12 130;
+      opacity: 0;
+      animation: dash 16s linear infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .node-halo {
+      fill: rgba(0, 204, 255, 0.2);
+      opacity: 0;
+      animation: halo 16s linear infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .node-ring {
+      fill: #0c141b;
+      stroke: #3c5362;
+      stroke-width: 1.6;
+      animation: ring 16s linear infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .node-core {
+      fill: #16303a;
+      stroke: none;
+      animation: core 16s linear infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .who {
+      border-top: 1px solid var(--line-soft);
+      background: rgba(8, 13, 18, 0.92);
+    }
+    .who-label { color: var(--ink); margin-right: 0.25rem; }
+    .who span { animation: who 16s linear infinite; animation-delay: var(--d, 0s); }
+    .who .who-label { animation: none; }
+    .stage figcaption {
+      margin: 0;
+      padding: 0 1rem 1rem;
+      color: var(--ink-dim);
+      font-size: 0.86rem;
+      background: #080d12;
+    }
+
+    .beat-0 { --d: -1.76s; }
+    .beat-1 { --d: 0.526s; }
+    .beat-2 { --d: 2.811s; }
+    .beat-3 { --d: 5.097s; }
+    .beat-4 { --d: 7.383s; }
+    .beat-5 { --d: 9.669s; }
+    .beat-6 { --d: 11.954s; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes dash {
+      0%, 3% { opacity: 0; stroke-dashoffset: 80; }
+      6% { opacity: 1; stroke-dashoffset: 36; }
+      15% { opacity: 1; stroke-dashoffset: -80; }
+      19%, 100% { opacity: 0; stroke-dashoffset: -110; }
+    }
+    @keyframes halo {
+      0%, 4%, 20%, 100% { opacity: 0; }
+      7%, 15% { opacity: 1; }
+    }
+    @keyframes ring {
+      0%, 4%, 20%, 100% { stroke: #3c5362; filter: none; }
+      7%, 15% { stroke: #dff7ff; filter: drop-shadow(0 0 6px rgba(0, 204, 255, 0.95)); }
+    }
+    @keyframes core {
+      0%, 4%, 20%, 100% { fill: #16303a; }
+      7%, 15% { fill: #00ddff; }
+    }
+    @keyframes who {
+      0%, 4%, 20%, 100% { color: var(--ink-dim); }
+      7%, 15% { color: var(--green); }
+    }
+
     .topnav {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -181,6 +362,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: var(--sp-2);
       padding: var(--sp-1) var(--sp-3);
       background: rgba(5, 8, 10, 0.82);
       backdrop-filter: blur(8px);
@@ -191,6 +373,7 @@
       width: 40px;
       height: 40px;
       object-fit: cover;
+      object-position: center 35%;
       border-radius: 8px;
       background: #fff;
       box-shadow: 0 6px 18px -6px rgba(0, 204, 255, 0.45);
@@ -198,14 +381,20 @@
     .topnav .menu {
       display: flex;
       align-items: center;
-      gap: var(--sp-3);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--sp-2) var(--sp-3);
     }
     .topnav .menu a {
       color: var(--ink-dim);
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
     .topnav .menu a:hover { color: var(--cyan); text-decoration: none; }
-    #about, #contact { scroll-margin-top: 72px; }
+
+    #roles, #modes, #bench, #why, #compare, #uses, #start, #teams,
+    #about, #contact, #roadmap, #demo {
+      scroll-margin-top: 72px;
+    }
 
     /* ---------- Stat strip ---------- */
     .stats {
@@ -227,6 +416,8 @@
       font-weight: 700;
       color: var(--cyan);
       line-height: 1;
+      text-align: center;
+      font-family: var(--serif);
     }
     .stat .lab {
       font-variant: small-caps;
@@ -236,45 +427,8 @@
       font-size: 0.95rem;
     }
 
-    /* ---------- Features ---------- */
+    /* ---------- Sections ---------- */
     section { padding: var(--sp-6) 0; }
-
-    /* Demo / GIF placeholders */
-    .demo .section-head { margin-bottom: var(--sp-4); }
-    .demo-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--sp-3);
-    }
-    .demo-grid.single { grid-template-columns: 1fr; max-width: 880px; margin: 0 auto; }
-    .demo-item { margin: 0; }
-    .demo-frame {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      border: 1px solid var(--line-soft);
-      border-radius: 8px;
-      overflow: hidden;
-      background:
-        repeating-linear-gradient(45deg, var(--bg-card) 0 12px, var(--bg-panel) 12px 24px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 30px 80px -40px rgba(0, 204, 255, 0.35);
-    }
-    .demo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .demo-frame .ph-label {
-      color: var(--ink-dim);
-      font-size: 0.95rem;
-      letter-spacing: 0.04em;
-      text-align: center;
-      padding: var(--sp-2);
-    }
-    .demo-item figcaption {
-      margin-top: var(--sp-2);
-      text-align: center;
-      color: var(--ink-dim);
-      font-size: 0.95rem;
-    }
 
     .mission { border-bottom: 1px solid var(--line-soft); }
     .mission .wrap { max-width: 760px; text-align: center; }
@@ -307,6 +461,7 @@
       font-family: var(--serif);
       font-size: 1.35rem;
       font-weight: 700;
+      color: var(--ink);
       margin: 0 0 var(--sp-1);
     }
     .about .founder .role {
@@ -322,7 +477,6 @@
       margin: 0 0 var(--sp-2);
     }
     .about .founder p.bio:last-child { margin-bottom: 0; }
-    .about .founder p.bio a { color: var(--cyan); }
 
     .projects { border-top: 1px solid var(--line-soft); }
     .project-card {
@@ -330,10 +484,13 @@
       margin: 0 auto;
       display: block;
       color: inherit;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
-    .project-card:hover { text-decoration: none; transform: translateY(-2px); }
-    .project-card { transition: transform 0.12s ease, border-color 0.12s ease; }
-    .project-card:hover { border-color: var(--cyan); }
+    .project-card:hover {
+      text-decoration: none;
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+    }
     .project-card .ptag {
       color: var(--cyan);
       font-size: 0.85rem;
@@ -348,6 +505,7 @@
       color: var(--cyan);
       font-size: 0.95rem;
     }
+
     .section-head {
       text-align: center;
       margin-bottom: var(--sp-5);
@@ -362,12 +520,57 @@
       font-style: italic;
       margin: 0;
     }
+    .section-lead {
+      color: var(--ink-dim);
+      max-width: 58ch;
+      margin: 0 auto var(--sp-4);
+      text-align: center;
+      font-size: 1.08rem;
+    }
+    .section-note {
+      color: var(--ink-dim);
+      margin: var(--sp-3) auto 0;
+      max-width: 70ch;
+      text-align: center;
+    }
+    .section-note.left {
+      text-align: left;
+      margin-left: 0;
+      margin-right: 0;
+    }
+    .section-alt {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .section-left .section-head { text-align: left; }
+    .section-left .section-lead { text-align: left; margin-left: 0; }
+
+    .roles-block { padding-top: var(--sp-5); }
+    .roles {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .roles li {
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card);
+      border-radius: 4px;
+      padding: 8px 14px;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: var(--sp-3);
     }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
     .card {
       background: var(--bg-card);
       border: 1px solid var(--line-soft);
@@ -381,35 +584,174 @@
     }
     .card h3 {
       margin: 0 0 var(--sp-1);
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       color: var(--green);
     }
     .card p { margin: 0; color: var(--ink-dim); font-size: 1rem; }
 
     /* ---------- Modes ---------- */
-    .modes {
+    .modes-panel {
       background: var(--bg-panel);
       border-top: 1px solid var(--line-soft);
       border-bottom: 1px solid var(--line-soft);
     }
-    .mode-row {
+    .mode-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: var(--sp-2);
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-3);
     }
     .mode {
-      text-align: center;
-      padding: var(--sp-3) var(--sp-2);
+      text-align: left;
+      padding: var(--sp-3);
       border: 1px dashed var(--line-soft);
       border-radius: 4px;
+      background: var(--bg-card);
     }
     .mode .name {
       font-variant: small-caps;
       letter-spacing: 0.08em;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       color: var(--cyan);
+      margin: 0 0 8px;
     }
-    .mode .desc { color: var(--ink-dim); font-size: 0.95rem; margin-top: 6px; }
+    .mode .desc { color: var(--ink-dim); font-size: 0.98rem; margin: 0; }
+
+    /* ---------- Benchmarks ---------- */
+    .bench-h {
+      margin: var(--sp-4) 0 var(--sp-2);
+      font-size: 1.2rem;
+      color: var(--ink);
+    }
+    .bench-bars {
+      list-style: none;
+      margin: 0 0 var(--sp-4);
+      padding: 0;
+      display: grid;
+      gap: 0.7rem;
+    }
+    .bench-row {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr 5rem;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .bench-row-wide { grid-template-columns: 6.5rem 1fr 6.2rem; }
+    .bench-track {
+      display: block;
+      height: 0.72rem;
+      border-radius: 2px;
+      background: #10171e;
+      overflow: hidden;
+    }
+    .bench-fill {
+      display: block;
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+    }
+    .bench-row .num,
+    td.num,
+    th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .bench-row .num {
+      font-size: 0.9rem;
+    }
+    .scroll-hint {
+      color: var(--ink-dim);
+      font-size: 0.88rem;
+      margin: 0 0 0.6rem;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line-soft);
+      border-radius: 4px;
+      background: var(--bg-card);
+      margin-bottom: var(--sp-3);
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--ink-dim);
+    }
+    thead th {
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: rgba(0, 204, 255, 0.05);
+    }
+    tbody th {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    td.num, th.num { text-align: right; }
+    tbody tr:last-child th,
+    tbody tr:last-child td { border-bottom: 0; }
+    td.us, th.us { color: var(--green); font-weight: 700; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      color: var(--green);
+    }
+
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--sp-4);
+      align-items: start;
+    }
+    .platform-card ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--ink-dim);
+    }
+    .platform-card li { margin: 0 0 0.55rem; }
+    .platform-card li:last-child { margin-bottom: 0; }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: var(--sp-4);
+      align-items: center;
+    }
+    .team-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--sp-2);
+    }
+
+    /* ---------- Future products ---------- */
+    .future { border-top: 1px solid var(--line-soft); }
+    .future-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-3);
+    }
+    .future-card {
+      max-width: none;
+      margin: 0;
+      border-style: dashed;
+    }
+    .future-card .ptag { color: var(--green); }
+    .future-card[aria-disabled="true"] {
+      opacity: 0.85;
+      cursor: default;
+    }
+    .future-card[aria-disabled="true"]:hover { transform: none; border-color: var(--line-soft); }
 
     .contact { border-top: 1px solid var(--line-soft); }
     .contact .wrap { max-width: 760px; text-align: center; }
@@ -427,14 +769,13 @@
       padding: var(--sp-2) var(--sp-3);
       min-width: 240px;
     }
-    .contact-item .who {
+    .contact-item .who-name {
       font-family: var(--serif);
       font-weight: 700;
       margin: 0 0 4px;
     }
     .contact-item a { font-size: 1.05rem; }
 
-    /* ---------- Footer ---------- */
     footer {
       text-align: center;
       padding: var(--sp-5) var(--sp-3) var(--sp-4);
@@ -444,14 +785,50 @@
     footer .marks { margin-bottom: var(--sp-2); }
     footer .marks a { margin: 0 var(--sp-1); }
 
-    /* ---------- Responsive ---------- */
+    @media (min-width: 900px) {
+      .scroll-hint { display: none; }
+    }
+
+    @media (max-width: 960px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: var(--sp-4);
+        padding: calc(var(--sp-5) + 48px) var(--sp-3) var(--sp-4);
+      }
+      .start-grid,
+      .teams-grid { grid-template-columns: 1fr; }
+      .mode-grid { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 860px) {
-      .hero-inner { grid-template-columns: 1fr; gap: var(--sp-4); padding: var(--sp-5) var(--sp-3); }
       .stats-inner { grid-template-columns: repeat(2, 1fr); }
       .stat:nth-child(3) { border-left: 0; }
       .grid { grid-template-columns: 1fr; }
-      .mode-row { grid-template-columns: repeat(2, 1fr); }
-      .demo-grid { grid-template-columns: 1fr; }
+      .future-row { grid-template-columns: 1fr; }
+      .topnav .menu { gap: 10px 14px; }
+      .bench-row,
+      .bench-row-wide { grid-template-columns: 5rem 1fr 4.8rem; }
+    }
+
+    @media (max-width: 640px) {
+      .mode-grid { grid-template-columns: 1fr; }
+      .cta-row .btn { width: 100%; text-align: center; }
+      .team-actions .btn { width: 100%; text-align: center; }
+      .stage { width: 100%; }
+      .contact-item { min-width: 0; width: 100%; }
+      .future-card .visit { display: inline-block; margin-top: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .live-dot, .flow, .node-halo, .node-ring, .node-core, .who span {
+        animation: none !important;
+      }
+      .flow, .node-halo { opacity: 0; }
+      #node-synthesis .node-core { fill: #00ddff; }
+      #node-synthesis .node-ring { stroke: #dff7ff; }
+      .who [data-still] { color: var(--green); }
     }
   </style>
 </head>
@@ -459,32 +836,132 @@
 
   <!-- TOP NAV -->
   <nav class="topnav">
-    <a class="brand" href="#" aria-label="Coficube — the cube that powers the swarm">
+    <a class="brand" href="#top" aria-label="Coficube — the cube that powers the swarm">
       <img src="coficube.png" alt="Coficube logo" />
     </a>
     <div class="menu">
+      <a href="#modes">Modes</a>
+      <a href="#bench">Benchmarks</a>
+      <a href="#start">Install</a>
       <a href="https://www.finetuneinterview.com">FineTune Interview</a>
-      <a href="https://www.cofiswarm.com">Cofiswarm</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </div>
   </nav>
 
   <!-- HERO -->
-  <header class="hero">
+  <header class="hero" id="top">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow">Local-first · No cloud · No API keys</p>
-        <h1 class="title">Cofi<span class="accent">swarm</span></h1>
-        <p class="tagline">A thirteen-agent coding swarm that runs entirely on your own machine.</p>
-
+        <p class="eyebrow">Open source · Apache 2.0 · v2.1.4</p>
+        <h1 class="title">Cofi<span class="accent">swarm</span><span class="product">Desktop</span></h1>
+        <p class="tagline">A private AI dev team that runs on your own machine.</p>
+        <p class="lede">
+          Give Cofiswarm one prompt, and specialized agents work on it together. They can
+          run side by side, hand off in a pipeline, debate, or let a router pick the right
+          experts. A live graph shows who is talking as tokens stream in. No cloud account,
+          no API bill, and no code leaving your machine.
+        </p>
         <div class="cta-row">
-          <a class="btn btn-ghost" href="https://www.finetuneinterview.com">FineTune Interview</a>
-          <a class="btn btn-primary" href="https://www.cofiswarm.com">Cofiswarm</a>
-          <!-- Add other website links below -->
+          <a class="btn btn-primary" href="https://github.com/keepdevops/cofiswarm-desktop">Get it on GitHub</a>
+          <a class="btn btn-ghost" href="https://keepdevops.github.io/cofiswarm-desktop/">Product page</a>
         </div>
+        <ul class="facts" aria-label="Where it runs">
+          <li>Apple Silicon macOS</li>
+          <li>Linux x64 and arm64</li>
+          <li>llama.cpp, MLX, vLLM</li>
+          <li>One machine</li>
+        </ul>
+        <p class="fine">Intel macOS is unsupported. MLX is the Apple Silicon engine.</p>
       </div>
 
+      <figure class="stage" id="demo">
+        <div class="stage-top">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="stage-name">Message pathways</span>
+          <span class="approx">Approximate</span>
+        </div>
+        <svg class="pathways" viewBox="0 0 420 430" role="img" aria-labelledby="pathways-title pathways-desc">
+          <title id="pathways-title">Approximate Message pathways graph</title>
+          <desc id="pathways-desc">Seven agent nodes. A highlight moves from Foreman to Architect, Programmer, Security, Reviewer, Tester, and Synthesis, and a pulse travels along the edges.</desc>
+          <g class="edges">
+            <path class="edge" d="M 210.0 72.0 Q 142.0 94.0 72.0 80.0"/>
+            <path class="edge" d="M 210.0 72.0 Q 151.5 134.4 120.0 214.0"/>
+            <path class="edge" d="M 210.0 72.0 Q 276.9 97.9 348.0 88.0"/>
+            <path class="edge" d="M 72.0 80.0 Q 114.8 140.3 120.0 214.0"/>
+            <path class="edge" d="M 120.0 214.0 Q 211.0 227.0 300.0 204.0"/>
+            <path class="edge" d="M 120.0 214.0 Q 136.0 281.0 120.0 348.0"/>
+            <path class="edge" d="M 348.0 88.0 Q 305.5 138.4 300.0 204.0"/>
+            <path class="edge" d="M 300.0 204.0 Q 316.0 280.0 300.0 356.0"/>
+            <path class="edge" d="M 120.0 348.0 Q 209.2 370.0 300.0 356.0"/>
+            <path class="flow beat-0" d="M 210.0 72.0 Q 142.0 94.0 72.0 80.0"/>
+            <path class="flow beat-0" d="M 210.0 72.0 Q 151.5 134.4 120.0 214.0"/>
+            <path class="flow beat-0" d="M 210.0 72.0 Q 276.9 97.9 348.0 88.0"/>
+            <path class="flow beat-1" d="M 72.0 80.0 Q 114.8 140.3 120.0 214.0"/>
+            <path class="flow beat-2" d="M 120.0 214.0 Q 211.0 227.0 300.0 204.0"/>
+            <path class="flow beat-2" d="M 120.0 214.0 Q 136.0 281.0 120.0 348.0"/>
+            <path class="flow beat-3" d="M 348.0 88.0 Q 305.5 138.4 300.0 204.0"/>
+            <path class="flow beat-4" d="M 300.0 204.0 Q 316.0 280.0 300.0 356.0"/>
+            <path class="flow beat-5" d="M 120.0 348.0 Q 209.2 370.0 300.0 356.0"/>
+          </g>
+          <g class="node beat-1" id="node-architect">
+            <circle class="node-halo" cx="72" cy="80" r="26"/>
+            <circle class="node-ring" cx="72" cy="80" r="16"/>
+            <circle class="node-core" cx="72" cy="80" r="6"/>
+            <text x="72" y="114">Architect</text>
+          </g>
+          <g class="node beat-0" id="node-foreman">
+            <circle class="node-halo" cx="210" cy="72" r="26"/>
+            <circle class="node-ring" cx="210" cy="72" r="16"/>
+            <circle class="node-core" cx="210" cy="72" r="6"/>
+            <text x="210" y="106">Foreman</text>
+          </g>
+          <g class="node beat-3" id="node-security">
+            <circle class="node-halo" cx="348" cy="88" r="26"/>
+            <circle class="node-ring" cx="348" cy="88" r="16"/>
+            <circle class="node-core" cx="348" cy="88" r="6"/>
+            <text x="348" y="122">Security</text>
+          </g>
+          <g class="node beat-2" id="node-programmer">
+            <circle class="node-halo" cx="120" cy="214" r="26"/>
+            <circle class="node-ring" cx="120" cy="214" r="16"/>
+            <circle class="node-core" cx="120" cy="214" r="6"/>
+            <text x="120" y="248">Programmer</text>
+          </g>
+          <g class="node beat-4" id="node-reviewer">
+            <circle class="node-halo" cx="300" cy="204" r="26"/>
+            <circle class="node-ring" cx="300" cy="204" r="16"/>
+            <circle class="node-core" cx="300" cy="204" r="6"/>
+            <text x="300" y="238">Reviewer</text>
+          </g>
+          <g class="node beat-5" id="node-tester">
+            <circle class="node-halo" cx="120" cy="348" r="26"/>
+            <circle class="node-ring" cx="120" cy="348" r="16"/>
+            <circle class="node-core" cx="120" cy="348" r="6"/>
+            <text x="120" y="382">Tester</text>
+          </g>
+          <g class="node beat-6" id="node-synthesis">
+            <circle class="node-halo" cx="300" cy="356" r="26"/>
+            <circle class="node-ring" cx="300" cy="356" r="16"/>
+            <circle class="node-core" cx="300" cy="356" r="6"/>
+            <text x="300" y="390">Synthesis</text>
+          </g>
+        </svg>
+        <p class="who" aria-hidden="true">
+          <span class="who-label">Speaking</span>
+          <span class="beat-0">Foreman</span>
+          <span class="beat-1">Architect</span>
+          <span class="beat-2">Programmer</span>
+          <span class="beat-3">Security</span>
+          <span class="beat-4">Reviewer</span>
+          <span class="beat-5">Tester</span>
+          <span class="beat-6" data-still>Synthesis</span>
+        </p>
+        <figcaption>
+          Animated stand-in for Message pathways, not a product recording. Nodes light as an
+          agent speaks, and a pulse runs along the edges.
+        </figcaption>
+      </figure>
     </div>
   </header>
 
@@ -492,39 +969,490 @@
   <div class="stats">
     <div class="wrap stats-inner">
       <div class="stat"><div class="num">13</div><div class="lab">Specialized Agents</div></div>
-      <div class="stat"><div class="num">4</div><div class="lab">Orchestration Modes</div></div>
+      <div class="stat"><div class="num">8+</div><div class="lab">Orchestration Modes</div></div>
       <div class="stat"><div class="num">3</div><div class="lab">Inference Engines</div></div>
       <div class="stat"><div class="num">0</div><div class="lab">Cloud Calls</div></div>
     </div>
   </div>
 
-  <!-- DEMO -->
-  <section class="demo">
+  <!-- ROLES -->
+  <section class="roles-block" id="roles">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">See it run</p>
-        <h2>Cofiswarm in action</h2>
-        <p>Thirteen agents, four orchestration modes, zero cloud calls — all on-device.</p>
+        <p class="eyebrow">Roster</p>
+        <h2>Roles in the swarm</h2>
+        <p>Thirteen specialized agents, each with a tuned system prompt.</p>
+      </div>
+      <ul class="roles" aria-label="Roles in the swarm">
+        <li>Architect</li>
+        <li>Foreman</li>
+        <li>Programmer</li>
+        <li>Security</li>
+        <li>Database</li>
+        <li>Frontend</li>
+        <li>Reviewer</li>
+        <li>Tester</li>
+        <li>Optimizer</li>
+        <li>Debugger</li>
+        <li>Reasoner</li>
+        <li>Scout</li>
+        <li>Synthesis</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- MODES -->
+  <section class="modes-panel" id="modes">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>Eight modes, or a graph you draw.</h2>
+        <p>Flat, pipeline, cascade, router, map-reduce, speculative, critic debate, and tree of thought ship with the workbench — or draw a custom graph and save it as a mode.</p>
+      </div>
+      <div class="mode-grid">
+        <article class="mode">
+          <h3 class="name">Pipeline</h3>
+          <p class="desc">A sequential chain. Each agent receives the previous agent's output. An optional synthesizer can run last and consolidate the stages.</p>
+        </article>
+        <article class="mode">
+          <h3 class="name">Cascade</h3>
+          <p class="desc">Agents answer in parallel, then a synthesizer reduces those responses into one answer. Useful when you want several takes and a single result.</p>
+        </article>
+        <article class="mode">
+          <h3 class="name">Router</h3>
+          <p class="desc">A classifier picks a few agents from the roster, with a live hint about current load, and only those agents run.</p>
+        </article>
+        <article class="mode">
+          <h3 class="name">Debate &amp; Tree of Thought</h3>
+          <p class="desc">Critic debate pairs a generator with a critic. Tree of thought branches, scores, and prunes. Both are Python orchestration modes.</p>
+        </article>
+        <article class="mode">
+          <h3 class="name">Custom graphs</h3>
+          <p class="desc">Draw the run on Configure Agents. Independent nodes run together, loops can replay, and a router node can choose its successors. Save the graph and it becomes its own mode.</p>
+        </article>
+        <article class="mode">
+          <h3 class="name">Also included</h3>
+          <p class="desc">Flat broadcasts the prompt to every agent in parallel, with no reducer. Map-reduce chunks the work, maps it, and synthesizes. Speculative pairs a drafter with a verifier.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCHMARKS -->
+  <section id="bench">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Benchmarks</p>
+        <h2>M3 Max Metal, and Ubuntu with no GPU.</h2>
+        <p>Same GGUFs, 26 Dec 2026.</p>
+      </div>
+      <p class="section-lead">
+        Apple M3 Max (36 GB, llama.cpp on Metal, median of 3) versus Linux x64 (4 vCPU Xeon,
+        16 GB RAM, no NVIDIA device, 1 rep). Engine numbers hit llama-server directly. Mode
+        numbers go through proxy and coordinator. CPU pin is lifted on macOS.
+      </p>
+
+      <h3 class="bench-h">M3 Max — coordinator modes, long prompt wall time</h3>
+      <p class="section-note left" style="margin-top:0;margin-bottom:var(--sp-2)">
+        Fixed roster of six: architect, database, debugger, frontend, optimizer, synthesis.
+        Router picks a subset.
+      </p>
+      <ul class="bench-bars" aria-label="Long-prompt wall time by mode">
+        <li class="bench-row">
+          <span>Router</span>
+          <span class="bench-track"><span class="bench-fill" style="width:28%"></span></span>
+          <span class="num">21.4 s</span>
+        </li>
+        <li class="bench-row">
+          <span>Flat</span>
+          <span class="bench-track"><span class="bench-fill" style="width:40%"></span></span>
+          <span class="num">30.3 s</span>
+        </li>
+        <li class="bench-row">
+          <span>Cascade</span>
+          <span class="bench-track"><span class="bench-fill" style="width:46%"></span></span>
+          <span class="num">35.1 s</span>
+        </li>
+        <li class="bench-row">
+          <span>Pipeline</span>
+          <span class="bench-track"><span class="bench-fill" style="width:100%"></span></span>
+          <span class="num">76.1 s</span>
+        </li>
+      </ul>
+
+      <p class="scroll-hint">Swipe sideways to read every column.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bench-modes-caption">
+        <table>
+          <caption id="bench-modes-caption" class="sr-only">Coordinator mode medians on Apple M3 Max</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mode</th>
+              <th scope="col">Prompt</th>
+              <th scope="col" class="num">TTFB s</th>
+              <th scope="col" class="num">Total s</th>
+              <th scope="col" class="num">Tokens</th>
+              <th scope="col" class="num">tok/s</th>
+              <th scope="col" class="num">Agents</th>
+              <th scope="col" class="num">stdev s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">flat</th><td>short</td><td class="num">0.58</td><td class="num">20.34</td><td class="num">1790</td><td class="num">93.51</td><td class="num">5</td><td class="num">1.45</td></tr>
+            <tr><th scope="row">flat</th><td>medium</td><td class="num">0.69</td><td class="num">18.57</td><td class="num">2112</td><td class="num">119.05</td><td class="num">5</td><td class="num">0.60</td></tr>
+            <tr><th scope="row">flat</th><td>long</td><td class="num">0.92</td><td class="num">30.31</td><td class="num">3307</td><td class="num">107.33</td><td class="num">5</td><td class="num">2.68</td></tr>
+            <tr><th scope="row">pipeline</th><td>short</td><td class="num">0.14</td><td class="num">50.66</td><td class="num">3734</td><td class="num">67.31</td><td class="num">6</td><td class="num">9.29</td></tr>
+            <tr><th scope="row">pipeline</th><td>medium</td><td class="num">0.19</td><td class="num">43.50</td><td class="num">3003</td><td class="num">68.42</td><td class="num">6</td><td class="num">6.61</td></tr>
+            <tr><th scope="row">pipeline</th><td>long</td><td class="num">0.31</td><td class="num">76.13</td><td class="num">5369</td><td class="num">70.53</td><td class="num">6</td><td class="num">8.97</td></tr>
+            <tr><th scope="row">cascade</th><td>short</td><td class="num">0.59</td><td class="num">27.01</td><td class="num">2585</td><td class="num">95.69</td><td class="num">6</td><td class="num">3.26</td></tr>
+            <tr><th scope="row">cascade</th><td>medium</td><td class="num">0.80</td><td class="num">30.57</td><td class="num">2729</td><td class="num">99.33</td><td class="num">6</td><td class="num">3.19</td></tr>
+            <tr><th scope="row">cascade</th><td>long</td><td class="num">0.92</td><td class="num">35.13</td><td class="num">3407</td><td class="num">100.40</td><td class="num">6</td><td class="num">3.21</td></tr>
+            <tr><th scope="row">router</th><td>short</td><td class="num">0.96</td><td class="num">9.64</td><td class="num">973</td><td class="num">96.70</td><td class="num">3</td><td class="num">4.19</td></tr>
+            <tr><th scope="row">router</th><td>medium</td><td class="num">1.15</td><td class="num">14.47</td><td class="num">1448</td><td class="num">101.20</td><td class="num">3</td><td class="num">1.99</td></tr>
+            <tr><th scope="row">router</th><td>long</td><td class="num">1.41</td><td class="num">21.38</td><td class="num">1888</td><td class="num">88.32</td><td class="num">3</td><td class="num">4.06</td></tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="demo-grid">
-        <!-- DEMO GIF 1 — replace src with actual GIF/MP4 (e.g. coficube-broadcast.gif) -->
-        <figure class="demo-item">
-          <div class="demo-frame">
-            <!-- <img src="demo-broadcast.gif" alt="Cofiswarm broadcasting a prompt to 13 agents"> -->
-            <span class="ph-label">Agent Swarm in Action<br>(drop GIF/MP4 here)</span>
-          </div>
-          <figcaption>Broadcast mode · real-time agent collaboration · local MLX inference</figcaption>
-        </figure>
+      <h3 class="bench-h">Engine — serial decode</h3>
+      <p class="scroll-hint">Swipe sideways to read every column.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bench-engine-caption">
+        <table>
+          <caption id="bench-engine-caption" class="sr-only">Direct llama-server decode rates on Apple M3 Max</caption>
+          <thead>
+            <tr>
+              <th scope="col">Port</th>
+              <th scope="col">Model (Q4_K_M)</th>
+              <th scope="col">Workload</th>
+              <th scope="col" class="num">TTFT s</th>
+              <th scope="col" class="num">Total s</th>
+              <th scope="col" class="num">Tokens</th>
+              <th scope="col" class="num">Decode t/s</th>
+              <th scope="col" class="num">E2E t/s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">:8080</th><td>qwen2.5-coder-7b-instruct</td><td>short</td><td class="num">0.02</td><td class="num">1.98</td><td class="num">105</td><td class="num">53.06</td><td class="num">52.98</td></tr>
+            <tr><th scope="row">:8080</th><td>qwen2.5-coder-7b-instruct</td><td>medium</td><td class="num">0.02</td><td class="num">4.82</td><td class="num">256</td><td class="num">53.10</td><td class="num">53.06</td></tr>
+            <tr><th scope="row">:8080</th><td>qwen2.5-coder-7b-instruct</td><td>long</td><td class="num">0.02</td><td class="num">9.64</td><td class="num">512</td><td class="num">53.16</td><td class="num">53.13</td></tr>
+            <tr><th scope="row">:8081</th><td>Phi-4-mini-instruct</td><td>short</td><td class="num">0.01</td><td class="num">1.63</td><td class="num">128</td><td class="num">78.61</td><td class="num">78.51</td></tr>
+            <tr><th scope="row">:8081</th><td>Phi-4-mini-instruct</td><td>medium</td><td class="num">0.02</td><td class="num">3.26</td><td class="num">256</td><td class="num">78.62</td><td class="num">78.51</td></tr>
+            <tr><th scope="row">:8081</th><td>Phi-4-mini-instruct</td><td>long</td><td class="num">0.02</td><td class="num">5.14</td><td class="num">404</td><td class="num">78.68</td><td class="num">78.58</td></tr>
+            <tr><th scope="row">:8082</th><td>Llama-3.2-1B-Instruct</td><td>short</td><td class="num">0.01</td><td class="num">0.50</td><td class="num">106</td><td class="num">216.95</td><td class="num">216.15</td></tr>
+            <tr><th scope="row">:8082</th><td>Llama-3.2-1B-Instruct</td><td>medium</td><td class="num">0.01</td><td class="num">1.18</td><td class="num">256</td><td class="num">216.85</td><td class="num">216.40</td></tr>
+            <tr><th scope="row">:8082</th><td>Llama-3.2-1B-Instruct</td><td>long</td><td class="num">0.01</td><td class="num">2.36</td><td class="num">512</td><td class="num">217.57</td><td class="num">216.80</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-        <!-- DEMO GIF 2 — replace src with actual GIF/MP4 (e.g. coficube-metrics.gif) -->
-        <figure class="demo-item">
-          <div class="demo-frame">
-            <!-- <img src="demo-metrics.gif" alt="Live metrics dashboard with KV-cache and memory gauges"> -->
-            <span class="ph-label">Live Metrics Dashboard<br>(drop GIF/MP4 here)</span>
-          </div>
-          <figcaption>KV-cache pressure · unified-memory gauges · per-port MLX telemetry</figcaption>
-        </figure>
+      <h3 class="bench-h">Engine — concurrency (N=4)</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bench-conc-caption">
+        <table>
+          <caption id="bench-conc-caption" class="sr-only">Four-way concurrent engine throughput on Apple M3 Max</caption>
+          <thead>
+            <tr>
+              <th scope="col">Port</th>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">N</th>
+              <th scope="col" class="num">Wall s</th>
+              <th scope="col" class="num">Tokens</th>
+              <th scope="col" class="num">Aggregate t/s</th>
+              <th scope="col" class="num">TTFT p50 s</th>
+              <th scope="col" class="num">TTFT max s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">:8080</th><td>qwen 7B</td><td class="num">4</td><td class="num">7.11</td><td class="num">961</td><td class="num">135.23</td><td class="num">0.29</td><td class="num">0.29</td></tr>
+            <tr><th scope="row">:8081</th><td>Phi-4-mini</td><td class="num">4</td><td class="num">4.62</td><td class="num">941</td><td class="num">203.51</td><td class="num">0.16</td><td class="num">0.16</td></tr>
+            <tr><th scope="row">:8082</th><td>Llama 1B</td><td class="num">4</td><td class="num">4.72</td><td class="num">1024</td><td class="num">216.90</td><td class="num">2.36</td><td class="num">3.54</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note left">
+        On M3 Max, router is fastest because it runs fewer agents. Pipeline is slowest and
+        noisiest. Engine decode: 1B about 217 t/s, Phi-4-mini about 79 t/s, Qwen 7B about 53 t/s.
+      </p>
+
+      <h3 class="bench-h">Decode: M3 Max vs Ubuntu CPU (long)</h3>
+      <ul class="bench-bars" aria-label="Long-workload decode tokens per second">
+        <li class="bench-row bench-row-wide">
+          <span>1B M3</span>
+          <span class="bench-track"><span class="bench-fill" style="width:100%"></span></span>
+          <span class="num">217.6 t/s</span>
+        </li>
+        <li class="bench-row bench-row-wide">
+          <span>1B CPU</span>
+          <span class="bench-track"><span class="bench-fill" style="width:1%"></span></span>
+          <span class="num">1.4 t/s</span>
+        </li>
+        <li class="bench-row bench-row-wide">
+          <span>Phi M3</span>
+          <span class="bench-track"><span class="bench-fill" style="width:36%"></span></span>
+          <span class="num">78.7 t/s</span>
+        </li>
+        <li class="bench-row bench-row-wide">
+          <span>Phi CPU</span>
+          <span class="bench-track"><span class="bench-fill" style="width:1%"></span></span>
+          <span class="num">0.6 t/s</span>
+        </li>
+        <li class="bench-row bench-row-wide">
+          <span>Qwen M3</span>
+          <span class="bench-track"><span class="bench-fill" style="width:24%"></span></span>
+          <span class="num">53.2 t/s</span>
+        </li>
+        <li class="bench-row bench-row-wide">
+          <span>Qwen CPU</span>
+          <span class="bench-track"><span class="bench-fill" style="width:1%"></span></span>
+          <span class="num">0.3 t/s</span>
+        </li>
+      </ul>
+
+      <h3 class="bench-h">Ubuntu, no GPU — engine serial decode</h3>
+      <p class="section-note left" style="margin-top:0;margin-bottom:var(--sp-2)">
+        4 vCPU, 16 GB RAM. Phi and Qwen were launched with GPU layers but ran on CPU. 1B was
+        <code>--device none</code> and used shorter CPU workloads (32 / 64 / 128 tokens).
+        1 rep, concurrency 1.
+      </p>
+      <p class="scroll-hint">Swipe sideways to read every column.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bench-ubuntu-engine-caption">
+        <table>
+          <caption id="bench-ubuntu-engine-caption" class="sr-only">Direct llama-server decode rates on Ubuntu x64 with no GPU</caption>
+          <thead>
+            <tr>
+              <th scope="col">Port</th>
+              <th scope="col">Model (Q4_K_M)</th>
+              <th scope="col">Workload</th>
+              <th scope="col" class="num">TTFT s</th>
+              <th scope="col" class="num">Total s</th>
+              <th scope="col" class="num">Tokens</th>
+              <th scope="col" class="num">Decode t/s</th>
+              <th scope="col" class="num">E2E t/s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">:8086</th><td>qwen2.5-coder-7b-instruct</td><td>short</td><td class="num">6.29</td><td class="num">302.93</td><td class="num">81</td><td class="num">0.27</td><td class="num">0.27</td></tr>
+            <tr><th scope="row">:8086</th><td>qwen2.5-coder-7b-instruct</td><td>medium</td><td class="num">10.45</td><td class="num">772.27</td><td class="num">256</td><td class="num">0.33</td><td class="num">0.33</td></tr>
+            <tr><th scope="row">:8086</th><td>qwen2.5-coder-7b-instruct</td><td>long</td><td class="num">13.04</td><td class="num">1627</td><td class="num">512</td><td class="num">0.32</td><td class="num">0.31</td></tr>
+            <tr><th scope="row">:8084</th><td>Phi-4-mini-instruct</td><td>short</td><td class="num">2.87</td><td class="num">202.57</td><td class="num">128</td><td class="num">0.64</td><td class="num">0.63</td></tr>
+            <tr><th scope="row">:8084</th><td>Phi-4-mini-instruct</td><td>medium</td><td class="num">6.24</td><td class="num">393.37</td><td class="num">256</td><td class="num">0.66</td><td class="num">0.65</td></tr>
+            <tr><th scope="row">:8084</th><td>Phi-4-mini-instruct</td><td>long</td><td class="num">12.36</td><td class="num">630.02</td><td class="num">371</td><td class="num">0.60</td><td class="num">0.59</td></tr>
+            <tr><th scope="row">:8085</th><td>Llama-3.2-1B-Instruct</td><td>short</td><td class="num">0.72</td><td class="num">34.34</td><td class="num">32</td><td class="num">0.92</td><td class="num">0.93</td></tr>
+            <tr><th scope="row">:8085</th><td>Llama-3.2-1B-Instruct</td><td>medium</td><td class="num">2.39</td><td class="num">42.97</td><td class="num">64</td><td class="num">1.55</td><td class="num">1.49</td></tr>
+            <tr><th scope="row">:8085</th><td>Llama-3.2-1B-Instruct</td><td>long</td><td class="num">7.20</td><td class="num">99.80</td><td class="num">128</td><td class="num">1.37</td><td class="num">1.28</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="bench-h">Ubuntu, no GPU — coordinator modes</h3>
+      <p class="section-note left" style="margin-top:0;margin-bottom:var(--sp-2)">
+        Same 6-agent pin. Flat hit the coordinator’s ~180 s first-token and ~510 s wall budgets.
+        The other modes were not finished on this host.
+      </p>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bench-ubuntu-modes-caption">
+        <table>
+          <caption id="bench-ubuntu-modes-caption" class="sr-only">Coordinator mode run on Ubuntu x64 with no GPU</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mode</th>
+              <th scope="col">Prompt</th>
+              <th scope="col" class="num">TTFB s</th>
+              <th scope="col" class="num">Total s</th>
+              <th scope="col" class="num">Agents</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">flat</th><td>short</td><td class="num">180.06</td><td class="num">510.13</td><td class="num">5</td><td>budget</td></tr>
+            <tr><th scope="row">flat</th><td>medium</td><td class="num">180.20</td><td class="num">510.21</td><td class="num">5</td><td>budget</td></tr>
+            <tr><th scope="row">flat</th><td>long</td><td class="num">180.15</td><td class="num">510.23</td><td class="num">5</td><td>budget</td></tr>
+            <tr><th scope="row">pipeline</th><td>all</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>not run</td></tr>
+            <tr><th scope="row">cascade</th><td>all</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>not run</td></tr>
+            <tr><th scope="row">router</th><td>all</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>not run</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note left">
+        One machine per column, this roster, this date — not a cross-engine bake-off. Full notes:
+        <a href="https://github.com/keepdevops/cofiswarm-desktop/blob/main-1/README.md#benchmarks">README.md</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="section-alt" id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Why local</p>
+        <h2>Your prompt stays on the machine that runs it.</h2>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Private by default</h3>
+          <p>The swarm runs on one machine, with no cloud dependency. pgvector RAG is opt-in. A launch flag can keep the repo out of that index.</p>
+        </article>
+        <article class="card">
+          <h3>No API bills</h3>
+          <p>llama.cpp, MLX, and vLLM run on hardware you control. A prompt does not turn into a hosted-model invoice.</p>
+        </article>
+        <article class="card">
+          <h3>Offline and air-gapped</h3>
+          <p>After the weights are on disk, inference does not need a cloud account. That is the setup regulated and air-gapped networks ask for.</p>
+        </article>
+        <article class="card">
+          <h3>Fits your hardware</h3>
+          <p>Auto-tune projects model weights and KV cache against this machine's memory, then proposes context and model changes so a launch stays in budget. Restore defaults undoes it.</p>
+        </article>
+      </div>
+      <p class="section-note">
+        Built to keep going: per-agent circuit breakers, an automatic retry, and pipelines that
+        record a failed stage and continue from the last good output. Any agent can point at its
+        own model. On Apple Silicon you can mix llama.cpp and MLX. vLLM does not share a GPU with
+        llama.cpp.
+      </p>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section id="compare">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Comparison</p>
+        <h2>A general look at the shape of the tools.</h2>
+        <p>This is a plain description of product shape — not a scored audit.</p>
+      </div>
+      <p class="scroll-hint">Swipe sideways to read every column.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-title">
+        <table>
+          <caption id="compare-title" class="sr-only">General comparison of Cofiswarm, Ollama or LM Studio, Open WebUI, and CrewAI</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Topic</span></th>
+              <th scope="col" class="us">Cofiswarm</th>
+              <th scope="col">Ollama / LM Studio</th>
+              <th scope="col">Open WebUI</th>
+              <th scope="col">CrewAI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Runs fully local</th>
+              <td class="us">Yes</td>
+              <td>Yes</td>
+              <td>Yes, with a local backend</td>
+              <td>Yes, with a local backend</td>
+            </tr>
+            <tr>
+              <th scope="row">Multiple agents working one prompt</th>
+              <td class="us">Yes, 8 modes plus custom graphs</td>
+              <td>No, one model per chat</td>
+              <td>Limited</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Visual UI for agent teams</th>
+              <td class="us">Yes, with a live message graph</td>
+              <td>Chat UI</td>
+              <td>Chat UI</td>
+              <td>Code first</td>
+            </tr>
+            <tr>
+              <th scope="row">No code needed to set up a team</th>
+              <td class="us">Yes</td>
+              <td>Not applicable</td>
+              <td>Not applicable</td>
+              <td>No, written in Python</td>
+            </tr>
+            <tr>
+              <th scope="row">llama.cpp, MLX, and vLLM in one swarm</th>
+              <td class="us">Yes</td>
+              <td>Not applicable</td>
+              <td>Not applicable</td>
+              <td>Not applicable</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note">
+        On Cofiswarm, MLX is for Apple Silicon. vLLM does not share a GPU with llama.cpp, so the
+        engine you launch is a stack-wide choice even though each agent can override its model.
+      </p>
+    </div>
+  </section>
+
+  <!-- USE CASES -->
+  <section class="section-alt" id="uses">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Use cases</p>
+        <h2>One prompt, a role for each part of the job.</h2>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Review a change</h3>
+          <p>Get a security and code review of a change before you open a pull request.</p>
+        </article>
+        <article class="card">
+          <h3>Plan, build, check</h3>
+          <p>Have the Architect plan a feature, the Programmer build it, and the Reviewer check it, in one pipeline run.</p>
+        </article>
+        <article class="card">
+          <h3>Ask, then synthesize</h3>
+          <p>Ask several agents the same hard question and let a synthesizer combine the best answers.</p>
+        </article>
+        <article class="card">
+          <h3>Sensitive code</h3>
+          <p>Work with sensitive code in places where cloud AI is not allowed.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="start">
+    <div class="wrap start-grid">
+      <div>
+        <p class="eyebrow">Quick start</p>
+        <h2>Install from the guide, then open the Coordinator.</h2>
+        <p class="section-lead" style="text-align:left;margin-left:0">
+          Most people should use Path A, the prebuilt tarball. Prerequisites, the tarball,
+          the npm path on Apple Silicon, and the from-source path are all in the install guide.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/keepdevops/cofiswarm-desktop/blob/main-1/INSTALL.md">Read INSTALL.md on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/keepdevops/cofiswarm-desktop/blob/main-1/docs/CAPABILITIES.md">Capabilities reference</a>
+        </div>
+        <p class="fine" style="margin-top:var(--sp-2)">Modes, streaming, and RAG controls.</p>
+      </div>
+      <div class="card platform-card">
+        <h3>Supported platforms</h3>
+        <ul>
+          <li>macOS 14 or newer on Apple Silicon, including MLX</li>
+          <li>Linux x64 and Linux arm64</li>
+          <li>Intel macOS is unsupported</li>
+          <li>Node.js 22 or newer, npm 10 or newer, for the UI and the CLI</li>
+          <li>Model weights on disk: GGUF for llama.cpp, an MLX model directory, or vLLM weights</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAMS / SERVER -->
+  <section class="section-alt" id="teams">
+    <div class="wrap teams-grid">
+      <div>
+        <p class="eyebrow">For teams</p>
+        <h2>Regulated and air-gapped organizations</h2>
+        <p class="section-lead" style="text-align:left;margin-left:0">
+          Cofiswarm Desktop is the local workbench for groups that cannot send code to a cloud
+          model. It runs on one machine, with no cloud dependency, and RAG stays off until
+          someone opts in.
+        </p>
+        <p class="section-note left" style="margin-top:0">
+          Cofiswarm Server is a separate product. This section is about the desktop workbench only.
+        </p>
+      </div>
+      <div class="team-actions">
+        <a class="btn btn-primary" href="https://github.com/keepdevops/cofiswarm-desktop/issues">Open a GitHub issue</a>
+        <a class="btn btn-ghost" href="#contact">Contact Coficube</a>
       </div>
     </div>
   </section>
@@ -539,69 +1467,10 @@
         the hands of the people who use it. We believe your code, your data and
         your models should never have to leave your machine to be useful. No cloud
         lock-in, no API keys, no telemetry — just fast, private, air-gappable
-        intelligence that runs on the hardware you already own. Cofiswarm is our
+        intelligence that runs on the hardware you already own. Cofiswarm Desktop is our
         first step: a thirteen-agent coding swarm that proves you don't need the
         cloud to ship great software.
       </p>
-    </div>
-  </section>
-
-  <!-- FEATURES -->
-  <section>
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Your machine, your model, your code</h2>
-        <p>Everything runs on Apple Silicon (MLX) or NVIDIA (vLLM) — nothing leaves the box.</p>
-      </div>
-      <div class="grid">
-        <div class="card">
-          <h3>13 Specialized Roles</h3>
-          <p>Architect, foreman, programmer, security, database, frontend, reviewer,
-             tester, debugger, optimizer, scout, mlx-scout and synthesis — each with
-             a tuned system prompt.</p>
-        </div>
-        <div class="card">
-          <h3>Mix Backends Per Agent</h3>
-          <p>Point any agent at any model. Blend MLX, llama.cpp and vLLM in a single
-             swarm, with per-agent model overrides from the configure panel.</p>
-        </div>
-        <div class="card">
-          <h3>Multi-Turn Threads</h3>
-          <p>Sessions auto-continue after the first broadcast. The conversation
-             thread panel keeps full turn history, persisted to disk.</p>
-        </div>
-        <div class="card">
-          <h3>pgvector RAG Context</h3>
-          <p>Per-agent codebase retrieval injects relevant context so every agent
-             reasons over your repository, not a stale snapshot.</p>
-        </div>
-        <div class="card">
-          <h3>Live Metrics Dashboard</h3>
-          <p>Monitor popout shows KV-cache pressure, unified-memory gauges and
-             per-port MLX telemetry in real time.</p>
-        </div>
-        <div class="card">
-          <h3>Built for Privacy</h3>
-          <p>No cloud dependency, no API keys, air-gappable. A React UI talking
-             to a C++ coordinator over local ports.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MODES -->
-  <section class="modes">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Four ways to orchestrate</h2>
-        <p>Selectable from the UI mode menu — broadcast, chain, reduce or route.</p>
-      </div>
-      <div class="mode-row">
-        <div class="mode"><div class="name">Flat</div><div class="desc">Broadcast the prompt to every agent in parallel.</div></div>
-        <div class="mode"><div class="name">Pipeline</div><div class="desc">Sequential chain; each agent builds on the last.</div></div>
-        <div class="mode"><div class="name">Cascade</div><div class="desc">Mixture-of-agents reduced by a synthesizer.</div></div>
-        <div class="mode"><div class="name">Router</div><div class="desc">A classifier picks the right agents by live load.</div></div>
-      </div>
     </div>
   </section>
 
@@ -618,7 +1487,7 @@
         Coficube is a founder-led AI company building local-first software that keeps
         your code, data, and models on your own machine. We started Coficube because the
         most powerful AI tooling shouldn't require handing your work to someone else's
-        cloud. Cofiswarm — our thirteen-agent coding swarm — is the first of those tools.
+        cloud. Cofiswarm Desktop — our thirteen-agent coding swarm — is the first of those tools.
         Coficube is an LLC founded by a three-person team.
       </p>
 
@@ -653,8 +1522,6 @@
           AI capability entirely on-device.
         </p>
       </div>
-
-      <!-- TODO: add founder profiles for the other two owners here -->
     </div>
   </section>
 
@@ -683,6 +1550,40 @@
     </div>
   </section>
 
+  <!-- ROADMAP -->
+  <section class="future" id="roadmap">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">On the roadmap</p>
+        <h2>What's next from Coficube</h2>
+        <p>More tools in the works — links go live as we ship.</p>
+      </div>
+
+      <div class="future-row">
+        <div class="project-card card future-card" aria-disabled="true">
+          <p class="ptag">Separate product</p>
+          <h3>Cofiswarm Server</h3>
+          <p>Team and multi-machine deployments beyond the single-machine Desktop workbench.</p>
+          <span class="visit">Desktop first — Server is separate →</span>
+        </div>
+
+        <a class="project-card card future-card" href="#" aria-disabled="true">
+          <p class="ptag">Coming soon · Cloud</p>
+          <h3>Variosync</h3>
+          <p>A cloud product built for scalability and collaboration.</p>
+          <span class="visit">URL coming soon →</span>
+        </a>
+
+        <a class="project-card card future-card" href="#" aria-disabled="true">
+          <p class="ptag">Coming soon</p>
+          <h3>More local-first tools</h3>
+          <p>Additional local-first products from the Coficube team.</p>
+          <span class="visit">URL coming soon →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- CONTACT -->
   <section class="contact" id="contact">
     <div class="wrap">
@@ -693,11 +1594,11 @@
       </div>
       <div class="contact-list">
         <div class="contact-item">
-          <p class="who">Marcus Dominguez-Kuhne</p>
+          <p class="who-name">Marcus Dominguez-Kuhne</p>
           <a href="mailto:marcus@coficube.com">marcus@coficube.com</a>
         </div>
         <div class="contact-item">
-          <p class="who">Bret</p>
+          <p class="who-name">Bret</p>
           <a href="mailto:bret@coficube.com">bret@coficube.com</a>
         </div>
       </div>
@@ -707,7 +1608,13 @@
   <!-- FOOTER -->
   <footer>
     <div class="wrap">
-      <p>© 2026 Coficube · Built local, run local.</p>
+      <p class="marks">
+        <a href="https://github.com/keepdevops/cofiswarm-desktop">GitHub</a>
+        <a href="https://github.com/keepdevops/cofiswarm-desktop/blob/main-1/INSTALL.md">INSTALL.md</a>
+        <a href="https://github.com/keepdevops/cofiswarm-desktop/blob/main-1/LICENSE.md">Apache 2.0</a>
+        <a href="https://keepdevops.github.io/cofiswarm-desktop/">Desktop page</a>
+      </p>
+      <p>© 2026 Coficube · Cofiswarm Desktop v2.1.4 · Built local, run local.</p>
     </div>
   </footer>
 
