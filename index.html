@@ -392,7 +392,7 @@
     .topnav .menu a:hover { color: var(--cyan); text-decoration: none; }
 
     #roles, #modes, #bench, #why, #compare, #uses, #start, #teams,
-    #about, #contact, #roadmap, #demo {
+    #about, #contact, #roadmap, #products, #demo {
       scroll-margin-top: 72px;
     }
 
@@ -479,10 +479,17 @@
     .about .founder p.bio:last-child { margin-bottom: 0; }
 
     .projects { border-top: 1px solid var(--line-soft); }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-3);
+    }
     .project-card {
-      max-width: 640px;
-      margin: 0 auto;
-      display: block;
+      max-width: none;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
       color: inherit;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
@@ -498,12 +505,19 @@
       text-transform: uppercase;
       margin: 0 0 var(--sp-1);
     }
-    .project-card h3 { margin: 0 0 var(--sp-1); }
-    .project-card p { color: var(--ink-dim); line-height: 1.6; margin: 0 0 var(--sp-2); }
+    .project-card h3 {
+      margin: 0 0 var(--sp-1);
+      font-size: 1.35rem;
+      color: var(--ink);
+    }
+    .project-card h3 .accent { color: var(--cyan); font-style: italic; }
+    .project-card p { color: var(--ink-dim); line-height: 1.6; margin: 0 0 var(--sp-2); flex: 1; }
     .project-card .visit {
       font-family: var(--serif);
       color: var(--cyan);
       font-size: 0.95rem;
+      margin-top: auto;
+      padding-top: var(--sp-1);
     }
 
     .section-head {
@@ -738,8 +752,10 @@
     .future { border-top: 1px solid var(--line-soft); }
     .future-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: var(--sp-3);
+      max-width: 720px;
+      margin: 0 auto;
     }
     .future-card {
       max-width: none;
@@ -805,7 +821,8 @@
       .stats-inner { grid-template-columns: repeat(2, 1fr); }
       .stat:nth-child(3) { border-left: 0; }
       .grid { grid-template-columns: 1fr; }
-      .future-row { grid-template-columns: 1fr; }
+      .future-row,
+      .projects-grid { grid-template-columns: 1fr; }
       .topnav .menu { gap: 10px 14px; }
       .bench-row,
       .bench-row-wide { grid-template-columns: 5rem 1fr 4.8rem; }
@@ -843,7 +860,7 @@
       <a href="#modes">Modes</a>
       <a href="#bench">Benchmarks</a>
       <a href="#start">Install</a>
-      <a href="https://www.finetuneinterview.com">FineTune Interview</a>
+      <a href="#products">Products</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </div>
@@ -1525,28 +1542,72 @@
     </div>
   </section>
 
-  <!-- PROJECTS -->
-  <section class="projects">
+  <!-- PRODUCTS / ECOSYSTEM -->
+  <section class="projects" id="products">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Also from the team</p>
-        <h2>FineTune Interview</h2>
-        <p>Exploring Machine Learning, AI Agents, and Software Architecture.</p>
+        <p class="eyebrow">From Coficube</p>
+        <h2>Open-source tools &amp; products</h2>
+        <p>Local-first software from the same team — coding swarm, diagrams, distillation, sampling, and interview prep.</p>
       </div>
 
-      <a class="project-card card" href="https://www.finetuneinterview.com">
-        <p class="ptag">Learning platform</p>
-        <h3>Master the foundations, not just the answers</h3>
-        <p>
-          A rigorous, math-first platform for developers preparing for the deepest end of
-          AI/ML technical interviews. Build real understanding through <strong>Train</strong>
-          tutorials and <strong>Test</strong> practice — covering everything from Banach
-          spaces and normalization (LayerNorm, BatchNorm, RMSNorm) to tokenization,
-          embeddings, AI agents, and software architecture. Subscription-based, billed
-          securely through Stripe.
-        </p>
-        <span class="visit">Visit finetuneinterview.com →</span>
-      </a>
+      <div class="projects-grid">
+        <a class="project-card card" href="https://github.com/keepdevops/cofiswarm-desktop" target="_blank" rel="noopener noreferrer">
+          <p class="ptag">Open source · Desktop</p>
+          <h3>Cofi<span class="accent">swarm</span> Desktop</h3>
+          <p>
+            A private AI dev team on your machine. Thirteen specialized agents collaborate on one
+            prompt across eight modes and custom graphs, with llama.cpp, MLX, and vLLM — no cloud
+            account, no API bill.
+          </p>
+          <span class="visit">View on GitHub →</span>
+        </a>
+
+        <a class="project-card card" href="https://www.finetuneinterview.com" target="_blank" rel="noopener noreferrer">
+          <p class="ptag">Learning platform</p>
+          <h3>Fine<span class="accent">Tune</span> Interview</h3>
+          <p>
+            A rigorous, math-first platform for developers preparing for deep AI/ML technical
+            interviews. Build real understanding through Train tutorials and Test practice —
+            from Banach spaces and normalization to agents and software architecture.
+          </p>
+          <span class="visit">Visit finetuneinterview.com →</span>
+        </a>
+
+        <a class="project-card card" href="https://github.com/keepdevops/cofidiagrams-ai" target="_blank" rel="noopener noreferrer">
+          <p class="ptag">Open source · Diagrams</p>
+          <h3>Cofi<span class="accent">diagrams</span></h3>
+          <p>
+            Browser-based diagram editor for PlantUML and Mermaid with live preview. Includes
+            local-LLM AI Fix, Generate, and Convert plus a visual Designer canvas. Built with
+            React/Vite and a Python bridge, packaged in Docker to run fully air-gapped.
+          </p>
+          <span class="visit">View on GitHub →</span>
+        </a>
+
+        <a class="project-card card" href="https://github.com/keepdevops/cofidistillation" target="_blank" rel="noopener noreferrer">
+          <p class="ptag">Open source · Distillation</p>
+          <h3>Cofi<span class="accent">Distiller</span></h3>
+          <p>
+            On-device LLM knowledge-distillation toolkit for Apple Silicon and NVIDIA GPUs.
+            Supports MLX, PyTorch/MPS, Unsloth, and vLLM backends, with agentic hyperparameter
+            search, domain chain-of-thought distillation, thermal protection, Gradio UIs, and
+            export to GGUF, CoreML, and MLX quantized.
+          </p>
+          <span class="visit">View on GitHub →</span>
+        </a>
+
+        <a class="project-card card" href="https://github.com/keepdevops/cofisampler" target="_blank" rel="noopener noreferrer">
+          <p class="ptag">Open source · Capture</p>
+          <h3>Cofi<span class="accent">sampler</span></h3>
+          <p>
+            Records a real application's UI and composites it into a captioned video, with
+            optional narration. App-specific settings live in profiles; includes a CLI, terminal
+            wizard, and browser UI (<code>:4180</code>), rendered with ffmpeg.
+          </p>
+          <span class="visit">View on GitHub →</span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -1571,13 +1632,6 @@
           <p class="ptag">Coming soon · Cloud</p>
           <h3>Variosync</h3>
           <p>A cloud product built for scalability and collaboration.</p>
-          <span class="visit">URL coming soon →</span>
-        </a>
-
-        <a class="project-card card future-card" href="#" aria-disabled="true">
-          <p class="ptag">Coming soon</p>
-          <h3>More local-first tools</h3>
-          <p>Additional local-first products from the Coficube team.</p>
           <span class="visit">URL coming soon →</span>
         </a>
       </div>
@@ -1609,10 +1663,13 @@
   <footer>
     <div class="wrap">
       <p class="marks">
-        <a href="https://github.com/keepdevops/cofiswarm-desktop">GitHub</a>
+        <a href="#products">Products</a>
+        <a href="https://github.com/keepdevops/cofiswarm-desktop">Cofiswarm</a>
+        <a href="https://github.com/keepdevops/cofidiagrams-ai">Cofidiagrams</a>
+        <a href="https://github.com/keepdevops/cofidistillation">CofiDistiller</a>
+        <a href="https://github.com/keepdevops/cofisampler">Cofisampler</a>
+        <a href="https://www.finetuneinterview.com">FineTune</a>
         <a href="https://github.com/keepdevops/cofiswarm-desktop/blob/main-1/INSTALL.md">INSTALL.md</a>
-        <a href="https://github.com/keepdevops/cofiswarm-desktop/blob/main-1/LICENSE.md">Apache 2.0</a>
-        <a href="https://keepdevops.github.io/cofiswarm-desktop/">Desktop page</a>
       </p>
       <p>© 2026 Coficube · Cofiswarm Desktop v2.1.4 · Built local, run local.</p>
     </div>
